@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="168" height="36" viewBox="0 0 168 36" role="img" aria-label="DonationAlerts">
-  <rect x="0.5" y="0.5" width="167" height="35" rx="8" fill="#E86E0C" stroke="rgba(255,255,255,0.18)"/>
-  <path fill="#FFFFFF" d="M22 10.2c-2.6 0-4.6 2-4.6 4.7v3.6l-1.5 1.8c-.3.4 0 .9.5.9h11.2c.5 0 .8-.5.5-.9l-1.5-1.8v-3.6c0-2.7-2-4.7-4.6-4.7zm0 14.4c1.2 0 2.2-.8 2.4-2h-4.8c.2 1.2 1.2 2 2.4 2z"/>
-  <text x="39" y="23" fill="#FFFFFF" font-family="Segoe UI,system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="600">DonationAlerts</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="36" viewBox="0 0 148 36" role="img" aria-label="DonationAlerts">
+  <rect x="0.5" y="0.5" width="147" height="35" rx="8" fill="#E86E0C" stroke="rgba(0,0,0,0.12)"/>
+  <g transform="translate(10.5,9) scale(0.8)">
+    <path fill="#FFFFFF" d="M12 2.5c-3.1 0-5.5 2.4-5.5 5.6v4.3l-1.8 2.1c-.35.42-.05 1.05.5 1.05h13.6c.55 0 .85-.63.5-1.05L17.5 12.4V8.1c0-3.2-2.4-5.6-5.5-5.6zm0 18.2c1.45 0 2.65-.95 2.95-2.35h-5.9c.3 1.4 1.5 2.35 2.95 2.35z"/>
+  </g>
+  <text x="36" y="23" fill="#FFFFFF" font-family="Segoe UI,system-ui,-apple-system,BlinkMacSystemFont,Roboto,Helvetica Neue,Arial,sans-serif" font-size="13.5" font-weight="600">DonationAlerts</text>
 </svg>

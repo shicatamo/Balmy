@@ -68,7 +68,7 @@
             <tr><td>Установщик</td><td>Windows x64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Setup-x64.exe">Balmy-Setup-x64.exe</a></td><td>Рекомендуется для стандартных ПК и ноутбуков, без прав администратора</td></tr>
             <tr><td>Установщик</td><td>Windows ARM64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Setup-arm64.exe">Balmy-Setup-arm64.exe</a></td><td>Сборка для Windows on ARM, не проверялась на физическом ARM-устройстве</td></tr>
             <tr><td>Portable ZIP</td><td>Windows x64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Portable-x64.zip">Balmy-Portable-x64.zip</a></td><td>Распакуйте и запустите без установки</td></tr>
-            <tr><td>Portable ZIP</td><td>Windows ARM64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Portable-arm64.zip">Balmy-Portable-arm64.zip</a></td><td>Портативный архив для ARM64</td></tr>
+            <tr><td>Portable ZIP</td><td>Windows ARM64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Portable-arm64.zip">Balmy-Portable-arm64.zip</a></td><td>Портативный архив для ARM64, не проверялся на физическом ARM-устройстве</td></tr>
           </tbody>
         </table>
       </div>
@@ -78,7 +78,7 @@
       </div>
 
       <div class="callout">
-        Релизные файлы пока не имеют коммерческой цифровой подписи, поэтому при первом запуске Windows SmartScreen может показать предупреждение. Нажмите Подробнее и Выполнить в любом случае, если доверяете загрузке.
+        Релизные файлы пока не имеют коммерческой цифровой подписи, поэтому при первом запуске Windows SmartScreen может показать предупреждение. Нажмите Подробнее и Выполнить в любом случае.
       </div>
 
       <div class="grid-2" style="margin-top:24px">
@@ -94,7 +94,7 @@
         <article class="card">
           <h2>Обновление и удаление</h2>
           <p>Запустите новый установщик поверх существующей версии, чтобы обновиться с сохранением профилей в <code>%LocalAppData%\Balmy</code>.</p>
-          <p>Удаление выполняется через раздел Установленные приложения. Для полной очистки настроек удалите папку <code>%LocalAppData%\Balmy</code> вручную.</p>
+          <p>Удаление выполняется через раздел Установленные приложения. Для полной очистки настроек удалите <code>%LocalAppData%\Balmy</code> вручную; в портативной версии проверьте также <code>PortableFallback</code> внутри этого каталога, если программа запускалась из папки без прав записи.</p>
         </article>
       </div>
     </section>

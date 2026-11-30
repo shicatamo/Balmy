@@ -63,7 +63,7 @@
       <div class="grid-2">
         <article class="card" id="gamma">
           <h2>Gamma, Color Temperature, and RGB</h2>
-          <p>Adjust midtone gamma from 0.60 to 2.20, warm or cool white balance, and individual Red, Green, and Blue curves. Settings are applied per monitor for every display that accepts software gamma tables.</p>
+          <p>Adjust midtone gamma from 0.60 to 2.20, warm or cool white balance, and individual Red, Green, and Blue curves per monitor.</p>
         </article>
         <article class="card" id="saturation">
           <h2>Screen Saturation</h2>
@@ -71,18 +71,21 @@
         </article>
         <article class="card" id="multi-monitor">
           <h2>Multi-Monitor Selection and HDR</h2>
-          <p>Pick any screen on the visual display layout or hold Ctrl or Shift to update several screens together. Monitors running Windows HDR typically disallow software gamma changes while HDR is active, so Balmy leaves their output unchanged until HDR is turned off.</p>
+          <p>Pick any screen on the visual display layout or hold Ctrl or Shift to update several screens together. When Windows HDR is active on a monitor, Windows blocks software gamma curves for it, though global desktop saturation can still affect output if set away from 0.</p>
         </article>
         <article class="card" id="hotkeys">
           <h2>Profiles, Tray Controls, and Hotkeys</h2>
-          <p>Create custom profiles, start from presets, and assign hotkeys without blocking the bound key inside other apps. Pressing the active hotkey again, pausing from the tray, or closing Balmy restores your initial monitor colors.</p>
+          <p>Create custom profiles, start from presets, and assign global hotkeys. Pressing the active hotkey again, pausing from the tray, or closing Balmy normally restores your initial monitor colors.</p>
         </article>
       </div>
 
       <section class="card" style="margin-top:22px">
         <h2>Technical notes</h2>
-        <p>Under the hood, Balmy uses Windows display configuration APIs, 2 to 8 bit LUT precision quantization, a passthrough keyboard hook with hotkey fallback, and a lightweight background helper process to restore saved display gamma tables if the main process exits unexpectedly.</p>
-        <p class="lang-tags"><strong>Supported languages (30):</strong> Arabic, Chinese Simplified, Chinese Traditional, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kazakh, Korean, Norwegian Bokmal, Polish, Portuguese Brazil, Romanian, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese.</p>
+        <p>Under the hood, Balmy uses Windows display configuration APIs, 2 to 8 bit LUT precision quantization, and a background helper process that attempts to restore saved display gamma curves if the main process exits unexpectedly.</p>
+        <details style="margin-top:10px">
+          <summary><strong>Supported languages (30)</strong></summary>
+          <p class="lang-tags" style="margin-top:8px">Arabic, Chinese Simplified, Chinese Traditional, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kazakh, Korean, Norwegian Bokmal, Polish, Portuguese Brazil, Romanian, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese.</p>
+        </details>
       </section>
     </section>
   </main>
