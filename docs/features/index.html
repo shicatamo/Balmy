@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Balmy Features — Gamma, Saturation, Color Temperature &amp; Hotkeys</title>
-  <meta name="description" content="How Balmy tunes per-monitor 1D gamma LUTs (2–8 bit), color temperature, RGB channels, desktop saturation, HDR detection, and passthrough hotkeys." />
+  <title>Balmy Features, Per-Monitor Gamma, Saturation, Temperature &amp; RGB</title>
+  <meta name="description" content="Overview of Balmy features for Windows: per-monitor gamma control, desktop screen saturation, color temperature, RGB channels, profiles, and hotkeys." />
   <link rel="canonical" href="https://shicatamo.github.io/Balmy/features/" />
   <link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/features/" />
   <link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/features/" />
   <link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/features/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Balmy" />
-  <meta property="og:title" content="Balmy Features — Gamma, Saturation, Color Temperature &amp; Hotkeys" />
-  <meta property="og:description" content="How Balmy tunes per-monitor 1D gamma LUTs (2–8 bit), color temperature, RGB channels, desktop saturation, HDR detection, and passthrough hotkeys." />
+  <meta property="og:title" content="Balmy Features, Per-Monitor Gamma, Saturation, Temperature &amp; RGB" />
+  <meta property="og:description" content="Overview of Balmy features for Windows: per-monitor gamma control, desktop screen saturation, color temperature, RGB channels, profiles, and hotkeys." />
   <meta property="og:url" content="https://shicatamo.github.io/Balmy/features/" />
   <meta property="og:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-en.png" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="640" />
   <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Balmy Features — Gamma, Saturation, Color Temperature &amp; Hotkeys" />
-  <meta name="twitter:description" content="How Balmy tunes per-monitor 1D gamma LUTs (2–8 bit), color temperature, RGB channels, desktop saturation, HDR detection, and passthrough hotkeys." />
+  <meta name="twitter:title" content="Balmy Features, Per-Monitor Gamma, Saturation, Temperature &amp; RGB" />
+  <meta name="twitter:description" content="Overview of Balmy features for Windows: per-monitor gamma control, desktop screen saturation, color temperature, RGB channels, profiles, and hotkeys." />
   <meta name="twitter:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-en.png" />
   <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
@@ -57,52 +57,45 @@
   <main id="main">
     
     <section class="container">
-      <h1>Technical Capabilities &amp; Display Engine</h1>
-      <p class="lead">Balmy combines clean WinUI 3 ergonomics with native Windows display APIs, keeping behavior predictable across single and multi-monitor rigs.</p>
+      <h1>Features and Compatibility</h1>
+      <p class="lead">Everything you need for daily screen color adjustment, with straightforward notes on how Windows handles each setting.</p>
 
       <div class="grid-2">
         <article class="card" id="gamma">
-          <h2>1D Gamma LUT (0.60–2.20) &amp; 2–8 Bit Precision</h2>
-          <p>Balmy builds monotonic 256-entry 16-bit gamma look-up tables per monitor via Windows GDI <code>SetDeviceGammaRamp</code>. You can brighten crushed shadows or tame bright screens down to <code>0.60</code> and choose <code>2–8 bit</code> LUT quantization depth in Settings.</p>
-        </article>
-        <article class="card" id="temperature">
-          <h2>Color Temperature &amp; RGB Channels</h2>
-          <p>Adjust warmth (<code>-100</code> cool to <code>+100</code> warm) plus independent Red, Green, and Blue gamma channel deltas per screen—useful for compensating warm/blue panel differences side by side.</p>
+          <h2>Gamma, Color Temperature, and RGB</h2>
+          <p>Adjust midtone gamma from 0.60 to 2.20, warm or cool white balance, and individual Red, Green, and Blue curves. Settings are applied per monitor for every display that accepts software gamma tables.</p>
         </article>
         <article class="card" id="saturation">
-          <h2>Desktop Color Saturation</h2>
-          <p>Boost or reduce color intensity from <code>-100</code> to <code>+100</code> using Windows <code>Magnification.dll</code> color matrices without touching game shaders. <strong>Honest limitation:</strong> Windows applies Magnification saturation desktop-wide across all active monitors rather than per physical display.</p>
+          <h2>Screen Saturation</h2>
+          <p>Increase color intensity for muted displays or tone down overly vibrant screens from -100 to +100. Due to how Windows desktop color transforms work, saturation adjusts across all connected screens together.</p>
         </article>
         <article class="card" id="multi-monitor">
-          <h2>Multi-Monitor Topology &amp; HDR Detection</h2>
-          <p>Monitors are mapped using CCD <code>QueryDisplayConfig</code> and EDID names across 1 to 16+ displays. Displays running Windows <strong>HDR (Advanced Color)</strong> typically lock out 1D gamma APIs in the driver; Balmy marks them <code>HDR</code> without crashing while continuing to tune SDR monitors.</p>
+          <h2>Multi-Monitor Selection and HDR</h2>
+          <p>Pick any screen on the visual display layout or hold Ctrl or Shift to update several screens together. Monitors running Windows HDR typically disallow software gamma changes while HDR is active, so Balmy leaves their output unchanged until HDR is turned off.</p>
         </article>
         <article class="card" id="hotkeys">
-          <h2>Non-Blocking Passthrough Global Hotkeys</h2>
-          <p>Instead of swallowing bound shortcuts via exclusive <code>RegisterHotKey</code> alone, Balmy uses a passthrough <code>WH_KEYBOARD_LL</code> hook (falling back safely if needed). Bound keys still reach games and editors, and pressing the active profile hotkey again toggles back to default.</p>
-        </article>
-        <article class="card" id="safety">
-          <h2>RampSnapshot &amp; Watchdog Recovery</h2>
-          <p>Original driver curves are saved to <code>ramp-snapshot.bin</code> before modification. Pausing, closing via tray, or terminating unexpectedly triggers restoration back to your untouched display state.</p>
+          <h2>Profiles, Tray Controls, and Hotkeys</h2>
+          <p>Create custom profiles, start from presets, and assign hotkeys without blocking the bound key inside other apps. Pressing the active hotkey again, pausing from the tray, or closing Balmy restores your initial monitor colors.</p>
         </article>
       </div>
 
-      <section class="note-box" style="margin-top:24px">
-        <h2>All 30 Supported Interface Languages</h2>
-        <p>Arabic (العربية), Chinese Simplified (简体中文), Chinese Traditional (繁體中文), Czech (Čeština), Danish (Dansk), Dutch (Nederlands), English, Finnish (Suomi), French (Français), German (Deutsch), Greek (Ελληνικά), Hebrew (עברית), Hindi (हिन्दी), Hungarian (Magyar), Indonesian (Bahasa Indonesia), Italian (Italiano), Japanese (日本語), Kazakh (Қазақша), Korean (한국어), Norwegian Bokmål (Norsk bokmål), Polish (Polski), Portuguese Brazil (Português), Romanian (Română), Russian (Русский), Spanish (Español), Swedish (Svenska), Thai (ไทย), Turkish (Türkçe), Ukrainian (Українська), Vietnamese (Tiếng Việt).</p>
+      <section class="card" style="margin-top:22px">
+        <h2>Technical notes</h2>
+        <p>Under the hood, Balmy uses Windows display configuration APIs, 2 to 8 bit LUT precision quantization, a passthrough keyboard hook with hotkey fallback, and a lightweight background helper process to restore saved display gamma tables if the main process exits unexpectedly.</p>
+        <p class="lang-tags"><strong>Supported languages (30):</strong> Arabic, Chinese Simplified, Chinese Traditional, Czech, Danish, Dutch, English, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Kazakh, Korean, Norwegian Bokmal, Polish, Portuguese Brazil, Romanian, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian, Vietnamese.</p>
       </section>
     </section>
   </main>
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <strong>Balmy v1.0.0</strong> — per-monitor gamma, color temperature, and RGB utility for Windows 10 & 11.
+        <strong>Balmy</strong>, freeware display color control utility for Windows 10 and 11.
         <br />
-        <span>Copyright © 2026 shicatamo · <a href="https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt">License Terms</a></span>
+        <span>Copyright © 2026 shicatamo, <a href="https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt">License</a></span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/shicatamo/Balmy">GitHub</a>
-        <a href="https://github.com/shicatamo/Balmy/releases/latest">Releases</a>
+        <a href="https://github.com/shicatamo/Balmy/releases/latest">Download</a>
         <a href="../ru/features/">Русский</a>
         <a href="https://boosty.to/boyareberg/donate">Boosty</a>
         <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>

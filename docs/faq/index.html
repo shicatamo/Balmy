@@ -3,30 +3,30 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Balmy FAQ — Windows 11/10, HDR, Games, NVIDIA, AMD &amp; Intel</title>
-  <meta name="description" content="Answers about changing gamma in Windows 11, color saturation, dual monitors, HDR detection, fullscreen games, updates, and clean uninstallation." />
+  <title>Balmy FAQ, Windows 11/10, Saturation, HDR, Games and Uninstall</title>
+  <meta name="description" content="Answers to common questions about Balmy: monitor gamma in Windows 11, global saturation behavior, HDR, fullscreen games, updates, and uninstalling." />
   <link rel="canonical" href="https://shicatamo.github.io/Balmy/faq/" />
   <link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/faq/" />
   <link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/faq/" />
   <link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/faq/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Balmy" />
-  <meta property="og:title" content="Balmy FAQ — Windows 11/10, HDR, Games, NVIDIA, AMD &amp; Intel" />
-  <meta property="og:description" content="Answers about changing gamma in Windows 11, color saturation, dual monitors, HDR detection, fullscreen games, updates, and clean uninstallation." />
+  <meta property="og:title" content="Balmy FAQ, Windows 11/10, Saturation, HDR, Games and Uninstall" />
+  <meta property="og:description" content="Answers to common questions about Balmy: monitor gamma in Windows 11, global saturation behavior, HDR, fullscreen games, updates, and uninstalling." />
   <meta property="og:url" content="https://shicatamo.github.io/Balmy/faq/" />
   <meta property="og:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-en.png" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="640" />
   <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Balmy FAQ — Windows 11/10, HDR, Games, NVIDIA, AMD &amp; Intel" />
-  <meta name="twitter:description" content="Answers about changing gamma in Windows 11, color saturation, dual monitors, HDR detection, fullscreen games, updates, and clean uninstallation." />
+  <meta name="twitter:title" content="Balmy FAQ, Windows 11/10, Saturation, HDR, Games and Uninstall" />
+  <meta name="twitter:description" content="Answers to common questions about Balmy: monitor gamma in Windows 11, global saturation behavior, HDR, fullscreen games, updates, and uninstalling." />
   <meta name="twitter:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-en.png" />
   <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)" />
   <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
   <link rel="icon" href="../assets/favicon.ico" />
   <link rel="stylesheet" href="../assets/style.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I change monitor gamma in Windows 11?","acceptedAnswer":{"@type":"Answer","text":"Open Balmy, pick a monitor tile in the Display card, and move the Gamma slider (0.60–2.20) or click its numeric field to type an exact value. Adjustments apply immediately without running Windows calibration wizards."}},{"@type":"Question","name":"How do I increase color saturation on a Windows PC?","acceptedAnswer":{"@type":"Answer","text":"Use the Saturation slider (-100 to +100) in Balmy. Note that Windows applies Desktop Magnification color effects globally across all active monitors, whereas gamma, color temperature, and RGB offsets remain per-display."}},{"@type":"Question","name":"How do I adjust monitor color temperature?","acceptedAnswer":{"@type":"Answer","text":"Move the Color Temperature slider toward warm (+) to soften cool blue light at night or cool (-) to balance an overly warm panel, independently for each connected display."}},{"@type":"Question","name":"Can I configure two or more monitors separately?","acceptedAnswer":{"@type":"Answer","text":"Yes. Balmy enumerates connected displays via Windows DisplayConfig/EDID and stores separate gamma, color temperature, RGB channel, and LUT bit-depth settings for each monitor inside each profile."}},{"@type":"Question","name":"Can I toggle gamma adjustments with keyboard shortcuts?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click the hotkey badge on any profile to bind a key or combination. Balmy uses a passthrough WH_KEYBOARD_LL hook so bound keys are not blocked inside games or apps; pressing the active hotkey again toggles back to baseline."}},{"@type":"Question","name":"Does Balmy work in fullscreen games?","acceptedAnswer":{"@type":"Answer","text":"Balmy works reliably in Desktop and Borderless Windowed / Windowed Fullscreen modes without injecting game DLLs. Some games using legacy Exclusive Fullscreen overwrite the hardware LUT ramp themselves while focused."}},{"@type":"Question","name":"Does Balmy work with NVIDIA, AMD, and Intel graphics?","acceptedAnswer":{"@type":"Answer","text":"Yes. Because Balmy calls standard Windows GDI LUT, DisplayConfig, and Magnification APIs rather than proprietary vendor hooks, it supports NVIDIA, AMD, Intel, and hybrid laptop graphics."}},{"@type":"Question","name":"Does Balmy support Windows HDR?","acceptedAnswer":{"@type":"Answer","text":"When Windows HDR (Advanced Color) is enabled on a display, Windows and display drivers generally reject legacy 1D GDI gamma LUT writes. Balmy detects HDR displays explicitly, tags them HDR (HDR_ACTIVE), and continues tuning non-HDR displays normally."}},{"@type":"Question","name":"Do I need to install .NET separately?","acceptedAnswer":{"@type":"Answer","text":"No. Both the x64 and ARM64 Setup installers and Portable ZIP builds are self-contained and bundle all required .NET 8 and WinUI 3 runtime libraries."}},{"@type":"Question","name":"Are administrator rights required?","acceptedAnswer":{"@type":"Answer","text":"No. Balmy installs strictly for the current Windows user account without UAC prompts, and the Portable build runs without registry writes."}},{"@type":"Question","name":"How do I use the Portable version?","acceptedAnswer":{"@type":"Answer","text":"Extract all files from Balmy-Portable-x64.zip or Balmy-Portable-arm64.zip into a writable folder while keeping Balmy.portable intact. Profiles, snapshot files, and logs stay inside Data\\ beside Balmy.exe."}},{"@type":"Question","name":"Are settings preserved when updating Balmy?","acceptedAnswer":{"@type":"Answer","text":"Yes. Running a newer installer stops any active instance cleanly and updates the binaries while preserving profiles.json and hotkeys."}},{"@type":"Question","name":"Does Balmy restore the original screen image when closed?","acceptedAnswer":{"@type":"Answer","text":"Yes. Before changing any ramp, Balmy records baseline driver ramps (RampSnapshot) and restores original display colors when paused, toggled off by hotkey, or exited—backed by a lightweight watchdog helper."}},{"@type":"Question","name":"How does Balmy differ from built-in Windows color tools?","acceptedAnswer":{"@type":"Answer","text":"Windows Display Color Calibration only sets one static profile without hotkeys or saturation sliders, and Night Light offers a single warmth slider without gamma, RGB channels, or per-monitor presets. Balmy unites them in one hotkey-ready tray utility."}},{"@type":"Question","name":"Is Balmy free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. Balmy is free to download, install, and use for personal and commercial/work PCs under the usage terms in LICENSE.txt."}},{"@type":"Question","name":"How do I uninstall Balmy completely?","acceptedAnswer":{"@type":"Answer","text":"Uninstall Balmy from Windows Installed Apps. User profiles in %LocalAppData%\\Balmy are kept by default in case you reinstall; delete %LocalAppData%\\Balmy manually for a complete cleanup (or delete the folder for Portable)."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I change monitor gamma in Windows 11?","acceptedAnswer":{"@type":"Answer","text":"Open Balmy, pick your monitor in the Display section, and drag the Gamma slider from 0.60 to 2.20. Changes take effect immediately without running the Windows calibration wizard."}},{"@type":"Question","name":"How do I adjust screen saturation?","acceptedAnswer":{"@type":"Answer","text":"Move the Saturation slider from -100 to +100. Because of how Windows handles desktop color transforms, saturation adjusts across all active screens together, while gamma, temperature, and RGB channels can be configured per display."}},{"@type":"Question","name":"How do I change color temperature?","acceptedAnswer":{"@type":"Answer","text":"Use the Color Temperature slider to make the screen warmer or cooler, per monitor, without relying on external monitor OSD buttons."}},{"@type":"Question","name":"Can I configure two monitors separately?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each saved profile stores independent gamma, color temperature, and RGB channel adjustments for each connected display."}},{"@type":"Question","name":"Can I switch profiles using keyboard shortcuts?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click the key badge next to any profile to bind a hotkey. Pressing that shortcut again toggles the profile off and returns to your original screen colors."}},{"@type":"Question","name":"Do hotkeys stop keys from working in games or typing?","acceptedAnswer":{"@type":"Answer","text":"No. Balmy reads the key event without blocking it, so the same key continues working in active windows and games."}},{"@type":"Question","name":"Does Balmy work in fullscreen games?","acceptedAnswer":{"@type":"Answer","text":"Settings stay active in desktop and Borderless Windowed mode. Games running in exclusive fullscreen mode may reset or override video card gamma curves while focused."}},{"@type":"Question","name":"Does Balmy work with NVIDIA, AMD, and Intel graphics?","acceptedAnswer":{"@type":"Answer","text":"Balmy uses standard Windows display interfaces, so it works on NVIDIA, AMD, and Intel graphics when the active driver and output mode support standard Windows gamma control."}},{"@type":"Question","name":"Does Balmy support HDR displays?","acceptedAnswer":{"@type":"Answer","text":"While Windows HDR is enabled on a display, Windows normally blocks software gamma table updates. Balmy shows HDR displays in the list without modifying them and applies profiles to non-HDR displays or once HDR is turned off."}},{"@type":"Question","name":"Do I need to install .NET separately?","acceptedAnswer":{"@type":"Answer","text":"No. Both installer and portable releases bundle everything required to run."}},{"@type":"Question","name":"Are administrator rights required?","acceptedAnswer":{"@type":"Answer","text":"No. Balmy installs per user without administrator prompts."}},{"@type":"Question","name":"How does portable mode store settings?","acceptedAnswer":{"@type":"Answer","text":"Keep the Balmy.portable marker file in the extracted folder. Profiles and logs stay inside the Data folder beside Balmy.exe, unless the folder is read-only, in which case Balmy uses a fallback folder in LocalAppData."}},{"@type":"Question","name":"Are profiles kept when updating Balmy?","acceptedAnswer":{"@type":"Answer","text":"Yes. Running a newer installer updates the files and keeps existing profiles intact."}},{"@type":"Question","name":"Does the screen return to normal after closing Balmy?","acceptedAnswer":{"@type":"Answer","text":"Yes. Balmy saves your initial display gamma state before making changes and restores it on pause, hotkey toggle-off, normal exit, or unexpected termination of the main process."}},{"@type":"Question","name":"How does Balmy differ from built-in Windows tools?","acceptedAnswer":{"@type":"Answer","text":"Windows Display Color Calibration creates a single static setup without hotkeys or saturation, and Windows Night Light only shifts color temperature. Balmy brings gamma, saturation, warmth, RGB channels, and saved profile hotkeys into one tray utility."}},{"@type":"Question","name":"How do I completely uninstall Balmy?","acceptedAnswer":{"@type":"Answer","text":"Remove Balmy from Windows Installed Apps. Profiles in %LocalAppData%\\Balmy are left in place by default so reinstalling keeps your settings; delete that folder manually if you want a clean removal, or delete the portable folder."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Balmy","item":"https://shicatamo.github.io/Balmy/"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://shicatamo.github.io/Balmy/faq/"}]}</script>
 </head>
 <body>
@@ -59,90 +59,90 @@
     
     <section class="container">
       <h1>Frequently Asked Questions</h1>
-      <p class="lead">Straightforward answers about Balmy capabilities, Windows display APIs, games, HDR, updates, and uninstallation.</p>
+      <p class="lead">Direct answers about how Balmy behaves on Windows 10 and Windows 11.</p>
       <div>
         
         <details class="faq-item" open>
           <summary>How do I change monitor gamma in Windows 11?</summary>
-          <p>Open Balmy, pick a monitor tile in the Display card, and move the Gamma slider (0.60–2.20) or click its numeric field to type an exact value. Adjustments apply immediately without running Windows calibration wizards.</p>
+          <p>Open Balmy, pick your monitor in the Display section, and drag the Gamma slider from 0.60 to 2.20. Changes take effect immediately without running the Windows calibration wizard.</p>
         </details>
         <details class="faq-item" open>
-          <summary>How do I increase color saturation on a Windows PC?</summary>
-          <p>Use the Saturation slider (-100 to +100) in Balmy. Note that Windows applies Desktop Magnification color effects globally across all active monitors, whereas gamma, color temperature, and RGB offsets remain per-display.</p>
+          <summary>How do I adjust screen saturation?</summary>
+          <p>Move the Saturation slider from -100 to +100. Because of how Windows handles desktop color transforms, saturation adjusts across all active screens together, while gamma, temperature, and RGB channels can be configured per display.</p>
         </details>
         <details class="faq-item" open>
-          <summary>How do I adjust monitor color temperature?</summary>
-          <p>Move the Color Temperature slider toward warm (+) to soften cool blue light at night or cool (-) to balance an overly warm panel, independently for each connected display.</p>
+          <summary>How do I change color temperature?</summary>
+          <p>Use the Color Temperature slider to make the screen warmer or cooler, per monitor, without relying on external monitor OSD buttons.</p>
         </details>
         <details class="faq-item">
-          <summary>Can I configure two or more monitors separately?</summary>
-          <p>Yes. Balmy enumerates connected displays via Windows DisplayConfig/EDID and stores separate gamma, color temperature, RGB channel, and LUT bit-depth settings for each monitor inside each profile.</p>
+          <summary>Can I configure two monitors separately?</summary>
+          <p>Yes. Each saved profile stores independent gamma, color temperature, and RGB channel adjustments for each connected display.</p>
         </details>
         <details class="faq-item">
-          <summary>Can I toggle gamma adjustments with keyboard shortcuts?</summary>
-          <p>Yes. Click the hotkey badge on any profile to bind a key or combination. Balmy uses a passthrough WH_KEYBOARD_LL hook so bound keys are not blocked inside games or apps; pressing the active hotkey again toggles back to baseline.</p>
+          <summary>Can I switch profiles using keyboard shortcuts?</summary>
+          <p>Yes. Click the key badge next to any profile to bind a hotkey. Pressing that shortcut again toggles the profile off and returns to your original screen colors.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do hotkeys stop keys from working in games or typing?</summary>
+          <p>No. Balmy reads the key event without blocking it, so the same key continues working in active windows and games.</p>
         </details>
         <details class="faq-item">
           <summary>Does Balmy work in fullscreen games?</summary>
-          <p>Balmy works reliably in Desktop and Borderless Windowed / Windowed Fullscreen modes without injecting game DLLs. Some games using legacy Exclusive Fullscreen overwrite the hardware LUT ramp themselves while focused.</p>
+          <p>Settings stay active in desktop and Borderless Windowed mode. Games running in exclusive fullscreen mode may reset or override video card gamma curves while focused.</p>
         </details>
         <details class="faq-item">
           <summary>Does Balmy work with NVIDIA, AMD, and Intel graphics?</summary>
-          <p>Yes. Because Balmy calls standard Windows GDI LUT, DisplayConfig, and Magnification APIs rather than proprietary vendor hooks, it supports NVIDIA, AMD, Intel, and hybrid laptop graphics.</p>
+          <p>Balmy uses standard Windows display interfaces, so it works on NVIDIA, AMD, and Intel graphics when the active driver and output mode support standard Windows gamma control.</p>
         </details>
         <details class="faq-item">
-          <summary>Does Balmy support Windows HDR?</summary>
-          <p>When Windows HDR (Advanced Color) is enabled on a display, Windows and display drivers generally reject legacy 1D GDI gamma LUT writes. Balmy detects HDR displays explicitly, tags them HDR (HDR_ACTIVE), and continues tuning non-HDR displays normally.</p>
+          <summary>Does Balmy support HDR displays?</summary>
+          <p>While Windows HDR is enabled on a display, Windows normally blocks software gamma table updates. Balmy shows HDR displays in the list without modifying them and applies profiles to non-HDR displays or once HDR is turned off.</p>
         </details>
         <details class="faq-item">
           <summary>Do I need to install .NET separately?</summary>
-          <p>No. Both the x64 and ARM64 Setup installers and Portable ZIP builds are self-contained and bundle all required .NET 8 and WinUI 3 runtime libraries.</p>
+          <p>No. Both installer and portable releases bundle everything required to run.</p>
         </details>
         <details class="faq-item">
           <summary>Are administrator rights required?</summary>
-          <p>No. Balmy installs strictly for the current Windows user account without UAC prompts, and the Portable build runs without registry writes.</p>
+          <p>No. Balmy installs per user without administrator prompts.</p>
         </details>
         <details class="faq-item">
-          <summary>How do I use the Portable version?</summary>
-          <p>Extract all files from Balmy-Portable-x64.zip or Balmy-Portable-arm64.zip into a writable folder while keeping Balmy.portable intact. Profiles, snapshot files, and logs stay inside Data\ beside Balmy.exe.</p>
+          <summary>How does portable mode store settings?</summary>
+          <p>Keep the Balmy.portable marker file in the extracted folder. Profiles and logs stay inside the Data folder beside Balmy.exe, unless the folder is read-only, in which case Balmy uses a fallback folder in LocalAppData.</p>
         </details>
         <details class="faq-item">
-          <summary>Are settings preserved when updating Balmy?</summary>
-          <p>Yes. Running a newer installer stops any active instance cleanly and updates the binaries while preserving profiles.json and hotkeys.</p>
+          <summary>Are profiles kept when updating Balmy?</summary>
+          <p>Yes. Running a newer installer updates the files and keeps existing profiles intact.</p>
         </details>
         <details class="faq-item">
-          <summary>Does Balmy restore the original screen image when closed?</summary>
-          <p>Yes. Before changing any ramp, Balmy records baseline driver ramps (RampSnapshot) and restores original display colors when paused, toggled off by hotkey, or exited—backed by a lightweight watchdog helper.</p>
+          <summary>Does the screen return to normal after closing Balmy?</summary>
+          <p>Yes. Balmy saves your initial display gamma state before making changes and restores it on pause, hotkey toggle-off, normal exit, or unexpected termination of the main process.</p>
         </details>
         <details class="faq-item">
-          <summary>How does Balmy differ from built-in Windows color tools?</summary>
-          <p>Windows Display Color Calibration only sets one static profile without hotkeys or saturation sliders, and Night Light offers a single warmth slider without gamma, RGB channels, or per-monitor presets. Balmy unites them in one hotkey-ready tray utility.</p>
+          <summary>How does Balmy differ from built-in Windows tools?</summary>
+          <p>Windows Display Color Calibration creates a single static setup without hotkeys or saturation, and Windows Night Light only shifts color temperature. Balmy brings gamma, saturation, warmth, RGB channels, and saved profile hotkeys into one tray utility.</p>
         </details>
         <details class="faq-item">
-          <summary>Is Balmy free to use?</summary>
-          <p>Yes. Balmy is free to download, install, and use for personal and commercial/work PCs under the usage terms in LICENSE.txt.</p>
-        </details>
-        <details class="faq-item">
-          <summary>How do I uninstall Balmy completely?</summary>
-          <p>Uninstall Balmy from Windows Installed Apps. User profiles in %LocalAppData%\Balmy are kept by default in case you reinstall; delete %LocalAppData%\Balmy manually for a complete cleanup (or delete the folder for Portable).</p>
+          <summary>How do I completely uninstall Balmy?</summary>
+          <p>Remove Balmy from Windows Installed Apps. Profiles in %LocalAppData%\Balmy are left in place by default so reinstalling keeps your settings; delete that folder manually if you want a clean removal, or delete the portable folder.</p>
         </details>
       </div>
       <div class="cta-row" style="margin-top:24px">
-        <a class="btn btn-primary" href="../download/">Download Balmy v1.0.0</a>
-        <a class="btn btn-secondary" href="../features/">Inspect Technical Details</a>
+        <a class="btn btn-primary" href="../download/">Download Balmy</a>
+        <a class="btn btn-secondary" href="../features/">Features and Limits</a>
       </div>
     </section>
   </main>
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
-        <strong>Balmy v1.0.0</strong> — per-monitor gamma, color temperature, and RGB utility for Windows 10 & 11.
+        <strong>Balmy</strong>, freeware display color control utility for Windows 10 and 11.
         <br />
-        <span>Copyright © 2026 shicatamo · <a href="https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt">License Terms</a></span>
+        <span>Copyright © 2026 shicatamo, <a href="https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt">License</a></span>
       </div>
       <div class="footer-links">
         <a href="https://github.com/shicatamo/Balmy">GitHub</a>
-        <a href="https://github.com/shicatamo/Balmy/releases/latest">Releases</a>
+        <a href="https://github.com/shicatamo/Balmy/releases/latest">Download</a>
         <a href="../ru/faq/">Русский</a>
         <a href="https://boosty.to/boyareberg/donate">Boosty</a>
         <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>

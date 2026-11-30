@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="36" viewBox="0 0 168 36" role="img" aria-label="DonationAlerts">
+  <rect x="0.5" y="0.5" width="167" height="35" rx="8" fill="#E86E0C" stroke="rgba(255,255,255,0.18)"/>
+  <path fill="#FFFFFF" d="M22 10.2c-2.6 0-4.6 2-4.6 4.7v3.6l-1.5 1.8c-.3.4 0 .9.5.9h11.2c.5 0 .8-.5.5-.9l-1.5-1.8v-3.6c0-2.7-2-4.7-4.6-4.7zm0 14.4c1.2 0 2.2-.8 2.4-2h-4.8c.2 1.2 1.2 2 2.4 2z"/>
+  <text x="39" y="23" fill="#FFFFFF" font-family="Segoe UI,system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="600">DonationAlerts</text>
+</svg>
