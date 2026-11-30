@@ -6,11 +6,14 @@
 
 Balmy is a lightweight Windows utility for adjusting screen colors and switching between saved display profiles. Tune gamma, color saturation, color temperature, and RGB channels, then toggle presets whenever you need with global hotkeys.
 
-[![Release](https://img.shields.io/github/v/release/shicatamo/Balmy?style=flat-square&label=Release&color=8B7AE8)](https://github.com/shicatamo/Balmy/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/shicatamo/Balmy/total?style=flat-square&label=Downloads&color=4A4D5E)](https://github.com/shicatamo/Balmy/releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-8B7AE8?style=flat-square)](https://github.com/shicatamo/Balmy/releases/latest)
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-4A4D5E?style=flat-square)
 ![x64 and ARM64](https://img.shields.io/badge/Arch-x64%20%7C%20ARM64-4A4D5E?style=flat-square)
 ![Freeware](https://img.shields.io/badge/License-Freeware-4A4D5E?style=flat-square)
+<!-- After switching the repository to Public, replace the static Release badge above with dynamic badges:
+[![Release](https://img.shields.io/github/v/release/shicatamo/Balmy?style=flat-square&label=Release&color=8B7AE8)](https://github.com/shicatamo/Balmy/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/shicatamo/Balmy/total?style=flat-square&label=Downloads&color=4A4D5E)](https://github.com/shicatamo/Balmy/releases)
+-->
 
 <a href="https://github.com/shicatamo/Balmy/releases/latest"><img src="docs/assets/badge-download-en.svg" alt="Download Balmy for Windows" height="40" /></a>
 

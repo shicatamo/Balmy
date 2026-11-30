@@ -1,9 +1,8 @@
 Balmy
-Copyright © 2026 shicatamo. Все права защищены.
+Copyright © 2026 shicatamo. All rights reserved.
 
-Правообладатель разрешает физическим лицам и организациям бесплатно скачивать, устанавливать и использовать официальные сборки Balmy в личных и коммерческих целях, в том числе на рабочих компьютерах.
+The copyright holder grants individuals and organizations permission to download, install, and use official builds of Balmy free of charge for personal and commercial purposes, including on work computers.
 
-Для продажи копий, распространения сборок, публикации изменённых версий или использования исходного кода требуется отдельное согласие правообладателя, кроме случаев, прямо предусмотренных применимым законодательством. Ссылкой на официальную страницу загрузки можно делиться свободно.
+Selling copies, redistributing builds, publishing modified versions, or using the source code requires separate permission from the copyright holder, except as expressly permitted by applicable law. Links to the official download page may be shared freely.
 
-Эти условия относятся к компонентам Balmy, принадлежащим shicatamo. Сторонние компоненты распространяются на условиях их собственных лицензий.
-
+These terms apply to Balmy components owned by shicatamo. Third-party components are distributed under the terms of their respective licenses.

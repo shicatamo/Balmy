@@ -6,11 +6,14 @@
 
 Balmy помогает настраивать цветопередачу мониторов в Windows и быстро переключаться между сохранёнными профилями с помощью глобальных горячих клавиш. В одной лёгкой программе собраны настройки гаммы, насыщенности, цветовой температуры и каналов RGB.
 
-[![Release](https://img.shields.io/github/v/release/shicatamo/Balmy?style=flat-square&label=Release&color=8B7AE8)](https://github.com/shicatamo/Balmy/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/shicatamo/Balmy/total?style=flat-square&label=Downloads&color=4A4D5E)](https://github.com/shicatamo/Balmy/releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-8B7AE8?style=flat-square)](https://github.com/shicatamo/Balmy/releases/latest)
 ![Windows 10 и 11](https://img.shields.io/badge/Windows-10%20%7C%2011-4A4D5E?style=flat-square)
 ![x64 и ARM64](https://img.shields.io/badge/Arch-x64%20%7C%20ARM64-4A4D5E?style=flat-square)
 ![Бесплатно](https://img.shields.io/badge/License-Freeware-4A4D5E?style=flat-square)
+<!-- После перевода репозитория в Public замените статичный бейдж Release выше на динамические бейджи:
+[![Release](https://img.shields.io/github/v/release/shicatamo/Balmy?style=flat-square&label=Release&color=8B7AE8)](https://github.com/shicatamo/Balmy/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/shicatamo/Balmy/total?style=flat-square&label=Downloads&color=4A4D5E)](https://github.com/shicatamo/Balmy/releases)
+-->
 
 <a href="https://github.com/shicatamo/Balmy/releases/latest"><img src="docs/assets/badge-download-ru.svg" alt="Скачать Balmy для Windows" height="40" /></a>
 
@@ -98,4 +101,4 @@ Balmy бесплатна для всех. Если программа оказа
 
 ## Лицензия
 
-Программу можно бесплатно скачивать, устанавливать и использовать на личных и рабочих компьютерах согласно условиям файла [LICENSE.txt](LICENSE.txt).
+Программу можно бесплатно скачивать, устанавливать и использовать на личных и рабочих компьютерах согласно условиям файла [LICENSE.ru.txt](LICENSE.ru.txt).
