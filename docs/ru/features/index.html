@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Возможности Balmy — гамма LUT, насыщенность, температура и RGB</title>
+  <meta name="description" content="По-мониторная гамма 1D LUT (2–8 бит), насыщенность через Magnification API, цветовая температура, HDR-детекция и неблокирующие горячие клавиши." />
+  <link rel="canonical" href="https://shicatamo.github.io/Balmy/ru/features/" />
+  <link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/features/" />
+  <link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/features/" />
+  <link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/features/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Balmy" />
+  <meta property="og:title" content="Возможности Balmy — гамма LUT, насыщенность, температура и RGB" />
+  <meta property="og:description" content="По-мониторная гамма 1D LUT (2–8 бит), насыщенность через Magnification API, цветовая температура, HDR-детекция и неблокирующие горячие клавиши." />
+  <meta property="og:url" content="https://shicatamo.github.io/Balmy/ru/features/" />
+  <meta property="og:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-ru.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Возможности Balmy — гамма LUT, насыщенность, температура и RGB" />
+  <meta name="twitter:description" content="По-мониторная гамма 1D LUT (2–8 бит), насыщенность через Magnification API, цветовая температура, HDR-детекция и неблокирующие горячие клавиши." />
+  <meta name="twitter:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-ru.png" />
+  <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="../../assets/favicon.ico" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Balmy","item":"https://shicatamo.github.io/Balmy/ru/"},{"@type":"ListItem","position":2,"name":"Возможности","item":"https://shicatamo.github.io/Balmy/ru/features/"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="../">
+        <img src="../../assets/balmy-logo.png" alt="Логотип Balmy" width="28" height="28" />
+        <span>Balmy</span>
+      </a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul class="nav-links">
+          <li><a href="../">Обзор</a></li>
+          <li><a href="../download/">Скачать</a></li>
+          <li><a href="../features/" aria-current="page">Возможности</a></li>
+          <li><a href="../guides/">Сценарии</a></li>
+          <li><a href="../faq/">FAQ</a></li>
+          <li><a href="https://github.com/shicatamo/Balmy/releases/latest">GitHub Релизы</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" aria-label="Язык страницы">
+          <a href="../../features/">EN</a><span>RU</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <nav class="breadcrumbs container" aria-label="Навигация"><ol><li><a href="../">Обзор</a></li><li aria-current="page">Возможности</li></ol></nav>
+  <main id="main">
+    
+    <section class="container">
+      <h1>Технические возможности и работа с дисплеями</h1>
+      <p class="lead">Balmy сочетает аккуратный интерфейс WinUI 3 и стандартные графические интерфейсы Windows без модификации системных драйверов.</p>
+
+      <div class="grid-2">
+        <article class="card" id="gamma">
+          <h2>Гамма 1D LUT (0.60–2.20) и точность 2–8 бит</h2>
+          <p>Для каждого экрана формируется монотонная 256-ступенчатая 16-битная гамма-таблица через GDI <code>SetDeviceGammaRamp</code>. Можно вытянуть слишком тёмные полутона или приглушить яркий экран, а в настройках выбрать разрядность <code>2–8 бит</code>.</p>
+        </article>
+        <article class="card" id="temperature">
+          <h2>Цветовая температура и каналы RGB</h2>
+          <p>Сдвиг температуры от <code>-100</code> (холоднее) до <code>+100</code> (теплее), а также раздельные поправки красного, зелёного и синего каналов позволяют выровнять разные мониторы на одном столе.</p>
+        </article>
+        <article class="card" id="saturation">
+          <h2>Насыщенность цветов (Saturation)</h2>
+          <p>Регулировка интенсивности цвета от <code>-100</code> до <code>+100</code> через матрицу Windows <code>Magnification.dll</code> без внедрения шейдеров. <strong>Честное ограничение:</strong> API Magnification применяет насыщенность сразу ко всему рабочему столу, а не раздельно для каждого физического экрана.</p>
+        </article>
+        <article class="card" id="multi-monitor">
+          <h2>Схема дисплеев (1–16+) и распознавание HDR</h2>
+          <p>Мониторы определяются по CCD <code>QueryDisplayConfig</code> и EDID-именам. Экраны с активным <strong>Windows HDR</strong> обычно блокируют 1D LUT в драйвере — Balmy явно помечает их значком <code>HDR</code> без ошибок и продолжает настраивать остальные SDR-мониторы.</p>
+        </article>
+        <article class="card" id="hotkeys">
+          <h2>Неблокирующие глобальные хоткеи</h2>
+          <p>Вместо блокирующего захвата клавиш Balmy использует проходящий хук <code>WH_KEYBOARD_LL</code> (с резервом через <code>RegisterHotKey</code>). Нажатая клавиша остаётся доступной в игре, а повторное нажатие клавиши активного профиля возвращает исходную картинку.</p>
+        </article>
+        <article class="card" id="safety">
+          <h2>Снимок калибровки и процесс-наблюдатель</h2>
+          <p>Перед изменением цветов исходные таблицы сохраняются в <code>ramp-snapshot.bin</code>. При паузе, выходе или неожиданном завершении фоновый <code>--watchdog</code> возвращает исходное состояние экрана.</p>
+        </article>
+      </div>
+
+      <section class="note-box" style="margin-top:24px">
+        <h2>Все 30 поддерживаемых языков интерфейса</h2>
+        <p>Английский (English), Арабский (العربية), Венгерский (Magyar), Вьетнамский (Tiếng Việt), Греческий (Ελληνικά), Датский (Dansk), Иврит (עברית), Индонезийский (Bahasa Indonesia), Испанский (Español), Итальянский (Italiano), Казахский (Қазақша), Китайский упрощённый (简体中文), Китайский традиционный (繁體中文), Корейский (한국어), Немецкий (Deutsch), Нидерландский (Nederlands), Норвежский букмол (Norsk bokmål), Польский (Polski), Португальский Бразилия (Português), Румынский (Română), Русский, Тайский (ไทย), Турецкий (Türkçe), Украинский (Українська), Финский (Suomi), Французский (Français), Хинди (हिन्दी), Чешский (Čeština), Шведский (Svenska), Японский (日本語).</p>
+      </section>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Balmy v1.0.0</strong> — утилита для настройки цвета и гаммы мониторов в Windows 10 и 11.
+        <br />
+        <span>Copyright © 2026 shicatamo · <a href="https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt">Условия использования</a></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/shicatamo/Balmy">GitHub</a>
+        <a href="https://github.com/shicatamo/Balmy/releases/latest">Скачать</a>
+        <a href="../../features/">English</a>
+        <a href="https://boosty.to/boyareberg/donate">Boosty</a>
+        <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>

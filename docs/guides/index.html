@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Balmy Guides — Gaming, Night Mode, Dual Monitors &amp; Portable</title>
+  <meta name="description" content="Guides for raising dark game gamma without ReShade, balancing two displays, warm evening settings, and switching profiles from tray or hotkeys." />
+  <link rel="canonical" href="https://shicatamo.github.io/Balmy/guides/" />
+  <link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/guides/" />
+  <link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/guides/" />
+  <link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/guides/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Balmy" />
+  <meta property="og:title" content="Balmy Guides — Gaming, Night Mode, Dual Monitors &amp; Portable" />
+  <meta property="og:description" content="Guides for raising dark game gamma without ReShade, balancing two displays, warm evening settings, and switching profiles from tray or hotkeys." />
+  <meta property="og:url" content="https://shicatamo.github.io/Balmy/guides/" />
+  <meta property="og:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-en.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Balmy Guides — Gaming, Night Mode, Dual Monitors &amp; Portable" />
+  <meta name="twitter:description" content="Guides for raising dark game gamma without ReShade, balancing two displays, warm evening settings, and switching profiles from tray or hotkeys." />
+  <meta name="twitter:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-en.png" />
+  <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="../assets/favicon.ico" />
+  <link rel="stylesheet" href="../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Balmy","item":"https://shicatamo.github.io/Balmy/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://shicatamo.github.io/Balmy/guides/"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="../">
+        <img src="../assets/balmy-logo.png" alt="Balmy logo" width="28" height="28" />
+        <span>Balmy</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="../">Overview</a></li>
+          <li><a href="../download/">Download</a></li>
+          <li><a href="../features/">Features</a></li>
+          <li><a href="../guides/" aria-current="page">Guides</a></li>
+          <li><a href="../faq/">FAQ</a></li>
+          <li><a href="https://github.com/shicatamo/Balmy/releases/latest">Releases</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" aria-label="Page language">
+          <span>EN</span><a href="../ru/guides/">RU</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <nav class="breadcrumbs container" aria-label="Breadcrumb"><ol><li><a href="../">Overview</a></li><li aria-current="page">Usage Guides</li></ol></nav>
+  <main id="main">
+    
+    <section class="container">
+      <h1>Practical Windows Display Scenarios</h1>
+      <p class="lead">Step-by-step setups showing how to tune screens effectively for gaming, evening reading, dual-monitor workspaces, and portable flash drives.</p>
+
+      <div class="grid-2">
+        <article class="card" id="gaming">
+          <h2>1. Brighten Dark Games Without Shader Injection</h2>
+          <p>Create a dedicated profile from the <strong>Game</strong> preset (<code>1.15–1.30</code> gamma), add optional saturation if you play in Borderless Windowed mode, and bind an unused key such as <code>\</code> or <code>F9</code>. Toggle it on inside dark maps and off on desktop without editing game files.</p>
+        </article>
+        <article class="card" id="saturation-tuning">
+          <h2>2. Fine-Tune Saturation Up or Down</h2>
+          <p>Wide-gamut monitors often look oversaturated on Windows SDR desktops. Lowering Saturation by <code>-15</code> to <code>-25</code> calms neon UI colors for reading, while positive values make dull panels pop.</p>
+        </article>
+        <article class="card" id="evening">
+          <h2>3. Warm Evening &amp; Night Reading Mode</h2>
+          <p>Combine positive <strong>Color Temperature</strong> (<code>+35</code> to <code>+70</code>) with slightly softened <strong>Gamma</strong> (<code>0.85–0.95</code>) to cut harsh glare at night while keeping text legible—easier on contrast than heavy orange overlays.</p>
+        </article>
+        <article class="card" id="dual-monitor">
+          <h2>4. Match Two Different Monitors Side by Side</h2>
+          <p>Click only one display tile on Balmy’s map and tweak its Temperature and RGB channels until whites match your primary monitor. Double-click tiles anytime to identify monitor numbers visually, or right-click to copy settings between screens.</p>
+        </article>
+        <article class="card" id="switching">
+          <h2>5. Instant Work ↔ Gaming Switching</h2>
+          <p>Set two profiles with distinct hotkeys—say <code>Ctrl+Shift+1</code> for calibrated work and <code>Ctrl+Shift+2</code> for games. Re-pressing an active hotkey disables Balmy temporarily so you always have an instant clean reference.</p>
+        </article>
+        <article class="card" id="portable">
+          <h2>6. Portable Mode on Multiple Computers</h2>
+          <p>Extract <code>Balmy-Portable-x64.zip</code> onto a USB stick or secondary drive. Keep the marker file <code>Balmy.portable</code> beside <code>Balmy.exe</code> so settings stay inside <code>Data\</code> with zero Windows registry footprint.</p>
+        </article>
+      </div>
+
+      <section style="margin-top:26px" class="card">
+        <h2>Quick Step-by-Step Controls</h2>
+        <ol>
+          <li>Left-click the tray icon to open or hide Balmy; right-click for profile quick-switching, pause, and exit.</li>
+          <li>Use <code>Ctrl + Click</code>, <code>Shift + Click</code>, or the checkbox corner on a monitor tile to select multiple displays together.</li>
+          <li>Click any numeric value box beside a slider to type exact numbers rather than dragging.</li>
+          <li>Press <strong>Pause / Continue</strong> in the bottom bar anytime to preview untouched display colors cleanly.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Balmy v1.0.0</strong> — per-monitor gamma, color temperature, and RGB utility for Windows 10 & 11.
+        <br />
+        <span>Copyright © 2026 shicatamo · <a href="https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt">License Terms</a></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/shicatamo/Balmy">GitHub</a>
+        <a href="https://github.com/shicatamo/Balmy/releases/latest">Releases</a>
+        <a href="../ru/guides/">Русский</a>
+        <a href="https://boosty.to/boyareberg/donate">Boosty</a>
+        <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>

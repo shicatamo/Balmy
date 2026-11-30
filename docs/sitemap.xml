@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/download/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/download/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/download/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/download/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/features/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/features/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/features/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/features/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/guides/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/guides/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/guides/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/guides/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/faq/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/faq/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/faq/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/faq/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/ru/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/ru/download/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/download/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/download/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/download/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/ru/features/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/features/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/features/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/features/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/ru/guides/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/guides/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/guides/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/guides/" />
+  </url>
+  <url>
+    <loc>https://shicatamo.github.io/Balmy/ru/faq/</loc>
+    <lastmod>2026-11-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/faq/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/faq/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/faq/" />
+  </url>
+</urlset>

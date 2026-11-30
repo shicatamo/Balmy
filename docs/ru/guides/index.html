@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Сценарии Balmy — игры, вечерний экран, два монитора, Portable</title>
+  <meta name="description" content="Руководства: повышение видимости в тёмных играх без ReShade, тёплый свет вечером, выравнивание двух мониторов и переключение хоткеями." />
+  <link rel="canonical" href="https://shicatamo.github.io/Balmy/ru/guides/" />
+  <link rel="alternate" hreflang="en" href="https://shicatamo.github.io/Balmy/guides/" />
+  <link rel="alternate" hreflang="ru" href="https://shicatamo.github.io/Balmy/ru/guides/" />
+  <link rel="alternate" hreflang="x-default" href="https://shicatamo.github.io/Balmy/guides/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Balmy" />
+  <meta property="og:title" content="Сценарии Balmy — игры, вечерний экран, два монитора, Portable" />
+  <meta property="og:description" content="Руководства: повышение видимости в тёмных играх без ReShade, тёплый свет вечером, выравнивание двух мониторов и переключение хоткеями." />
+  <meta property="og:url" content="https://shicatamo.github.io/Balmy/ru/guides/" />
+  <meta property="og:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-ru.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Сценарии Balmy — игры, вечерний экран, два монитора, Portable" />
+  <meta name="twitter:description" content="Руководства: повышение видимости в тёмных играх без ReShade, тёплый свет вечером, выравнивание двух мониторов и переключение хоткеями." />
+  <meta name="twitter:image" content="https://shicatamo.github.io/Balmy/assets/og-preview-ru.png" />
+  <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
+  <link rel="icon" href="../../assets/favicon.ico" />
+  <link rel="stylesheet" href="../../assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Balmy","item":"https://shicatamo.github.io/Balmy/ru/"},{"@type":"ListItem","position":2,"name":"Сценарии","item":"https://shicatamo.github.io/Balmy/ru/guides/"}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="../">
+        <img src="../../assets/balmy-logo.png" alt="Логотип Balmy" width="28" height="28" />
+        <span>Balmy</span>
+      </a>
+      <nav class="site-nav" aria-label="Основное меню">
+        <ul class="nav-links">
+          <li><a href="../">Обзор</a></li>
+          <li><a href="../download/">Скачать</a></li>
+          <li><a href="../features/">Возможности</a></li>
+          <li><a href="../guides/" aria-current="page">Сценарии</a></li>
+          <li><a href="../faq/">FAQ</a></li>
+          <li><a href="https://github.com/shicatamo/Balmy/releases/latest">GitHub Релизы</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <div class="lang-switch" aria-label="Язык страницы">
+          <a href="../../guides/">EN</a><span>RU</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <nav class="breadcrumbs container" aria-label="Навигация"><ol><li><a href="../">Обзор</a></li><li aria-current="page">Сценарии</li></ol></nav>
+  <main id="main">
+    
+    <section class="container">
+      <h1>Практические сценарии настройки мониторов</h1>
+      <p class="lead">Реальные задачи, в которых профили и горячие клавиши Balmy экономят время каждый день.</p>
+
+      <div class="grid-2">
+        <article class="card" id="gaming">
+          <h2>1. Осветление тёмных игр без ReShade</h2>
+          <p>Создайте профиль на базе пресета <strong>Игровой</strong> (гамма <code>1.15–1.30</code>), при необходимости добавьте насыщенности (в режиме «Окно без рамки») и привяжите удобную клавишу вроде <code>\</code> или <code>F9</code>. Профиль включается одной клавишей без правки файлов игры.</p>
+        </article>
+        <article class="card" id="saturation-tuning">
+          <h2>2. Усиление или приглушение насыщенности</h2>
+          <p>Широкоохватные мониторы часто «перекрашивают» интерфейс Windows. Снижение насыщенности на <code>-15..-25</code> делает работу с текстом спокойнее, а повышение добавляет красок фильмам и играм.</p>
+        </article>
+        <article class="card" id="evening">
+          <h2>3. Тёплый вечерний режим для чтения</h2>
+          <p>Сочетание тёплой цветовой температуры (<code>+35..+70</code>) и слегка сниженной гаммы (<code>0.85–0.95</code>) убирает резкое синее свечение в темноте без потери читаемости текста.</p>
+        </article>
+        <article class="card" id="dual-monitor">
+          <h2>4. Согласование двух разных мониторов</h2>
+          <p>Выберите один из дисплеев на схеме Balmy и подкрутите температуру или R/G/B-каналы до совпадения оттенка белого с основным экраном. Двойной клик по плитке подсвечивает номер монитора на экране, а ПКМ даёт копирование/вставку параметров.</p>
+        </article>
+        <article class="card" id="switching">
+          <h2>5. Быстрое переключение «Работа ↔ Игра»</h2>
+          <p>Привяжите горячие клавиши, например <code>Ctrl+Shift+1</code> для спокойного рабочего режима и <code>Ctrl+Shift+2</code> для игры — переключение работает из трея без открытия окна.</p>
+        </article>
+        <article class="card" id="portable">
+          <h2>6. Переносной режим на флешке (Portable)</h2>
+          <p>Распакуйте <code>Balmy-Portable-x64.zip</code> в любую папку. Файл <code>Balmy.portable</code> удерживает настройки и логи внутри <code>Data\</code>, не записывая ничего в реестр автозапуска Windows.</p>
+        </article>
+      </div>
+
+      <section style="margin-top:26px" class="card">
+        <h2>Основные действия в интерфейсе</h2>
+        <ol>
+          <li><strong>ЛКМ по значку в трее</strong> — открыть или скрыть окно; <strong>ПКМ</strong> — переключить профиль, пауза/продолжить, выход.</li>
+          <li>Для выделения нескольких экранов сразу нажмите <code>Ctrl + клик</code>, <code>Shift + клик</code> или чекбокс в углу плитки монитора.</li>
+          <li>Нажмите на числовое поле справа от любого ползунка для ввода точного числа с клавиатуры.</li>
+          <li>Кнопка <strong>«Пауза / Продолжить»</strong> снизу мгновенно сбрасывает и возвращает применённые правки для сравнения картинки.</li>
+        </ol>
+      </section>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Balmy v1.0.0</strong> — утилита для настройки цвета и гаммы мониторов в Windows 10 и 11.
+        <br />
+        <span>Copyright © 2026 shicatamo · <a href="https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt">Условия использования</a></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/shicatamo/Balmy">GitHub</a>
+        <a href="https://github.com/shicatamo/Balmy/releases/latest">Скачать</a>
+        <a href="../../guides/">English</a>
+        <a href="https://boosty.to/boyareberg/donate">Boosty</a>
+        <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>
+      </div>
+    </div>
+  </footer>
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>
