@@ -34,7 +34,13 @@ Ideal for screen color calibration, eye comfort (warm / blue-light reduction mod
 - **Profiles & Built-in Presets:** Unlimited custom profiles plus ready-made presets (*Neutral*, *Dim*, *Warm*, *Game*, *Bright*).
 - **Non-Blocking Global Hotkeys:** Switch profiles from any window or full-screen game without intercepting the key press from active apps; pressing the active profile hotkey again toggles back to default calibration.
 - **Tray Integration & Safety:** Smooth ramp transitions, system tray quick menu, optional Windows autostart, and automatic restoration of your original display calibration on pause or exit.
-- **30 Built-in Languages & Native Win11 UI:** Automatically adapts to Windows Light/Dark mode and Personalization accent colors.
+- **Native Windows Theme & 30 Languages:** Automatically adapts to Windows Light/Dark mode and Personalization accent colors, with full RTL support for Arabic and Hebrew.
+
+## Supported Languages (30)
+
+Balmy automatically matches your Windows display language or lets you choose any language manually in Settings:
+
+Arabic (العربية) · Chinese Simplified (简体中文) · Chinese Traditional (繁體中文) · Czech (Čeština) · Danish (Dansk) · Dutch (Nederlands) · English · Finnish (Suomi) · French (Français) · German (Deutsch) · Greek (Ελληνικά) · Hebrew (עברית) · Hindi (हिन्दी) · Hungarian (Magyar) · Indonesian (Bahasa Indonesia) · Italian (Italiano) · Japanese (日本語) · Kazakh (Қазақша) · Korean (한국어) · Norwegian Bokmål (Norsk bokmål) · Polish (Polski) · Portuguese Brazil (Português) · Romanian (Română) · Russian (Русский) · Spanish (Español) · Swedish (Svenska) · Thai (ไทย) · Turkish (Türkçe) · Ukrainian (Українська) · Vietnamese (Tiếng Việt)
 
 ## Quick Start
 
