@@ -1,75 +1,65 @@
 # Balmy
 
-**Balmy** — лёгкая утилита для Windows 10 и Windows 11, которая позволяет настраивать **гамму**, **цветовую температуру**, **насыщенность** и **отдельные каналы RGB** индивидуально для каждого монитора и мгновенно переключаться между профилями по глобальным горячим клавишам.
+**English** | [Русский](README.ru.md)
 
-Подходит для калибровки изображения, защиты глаз (тёплый режим / фильтр синего), работы с графикой, ночного чтения и игровых профилей.
+**Balmy** is a lightweight freeware utility for **Windows 10 and Windows 11** that lets you adjust **gamma**, **color temperature**, **saturation**, and individual **RGB channels** per connected monitor and switch profiles instantly using global hotkeys.
 
-**[Скачать последнюю версию (Releases)](https://github.com/shicatamo/Balmy/releases/latest)**
+Ideal for screen color calibration, eye comfort (warm / blue-light reduction modes), creative color tuning, night reading, and gaming presets.
 
-## Загрузка
+**[Download Latest Release](https://github.com/shicatamo/Balmy/releases/latest)**
 
-| Вариант | Архитектура | Файл | Особенности |
+## Download
+
+| Edition | Architecture | File | Notes |
 | :--- | :--- | :--- | :--- |
-| **Установщик (рекомендуется)** | Windows x64 | `Balmy-Setup-x64.exe` | Установка для текущего пользователя без прав администратора, обновление с сохранением профилей |
-| **Установщик** | Windows ARM64 | `Balmy-Setup-arm64.exe` | Нативная сборка для устройств на ARM64 |
-| **Portable-версия** | Windows x64 | `Balmy-Portable-x64.zip` | Работает без установки, настройки сохраняются рядом в папке `Data\` |
-| **Portable-версия** | Windows ARM64 | `Balmy-Portable-arm64.zip` | Нативная портативная сборка для ARM64 |
+| **Installer (Recommended)** | Windows x64 | `Balmy-Setup-x64.exe` | Per-user install without admin rights; in-place upgrades keep all profiles |
+| **Installer** | Windows ARM64 | `Balmy-Setup-arm64.exe` | Native ARM64 build for Windows on ARM devices |
+| **Portable** | Windows x64 | `Balmy-Portable-x64.zip` | No installation required; settings are stored locally in `Data\` |
+| **Portable** | Windows ARM64 | `Balmy-Portable-arm64.zip` | Native ARM64 portable build |
 
 > [!NOTE]
-> **Системные требования:** Windows 10 (1809 и новее) или Windows 11 (`x64` / `ARM64`). Дополнительная установка .NET не требуется.
+> **System Requirements:** Windows 10 (1809 or newer) or Windows 11 (`x64` / `ARM64`). Self-contained — no separate .NET installation required.
 >
-> **Windows SmartScreen:** сборки не подписаны коммерческим сертификатом, поэтому при первом запуске может появиться предупреждение SmartScreen — нажмите **«Подробнее» → «Выполнить в любом случае»**.
+> **Windows SmartScreen:** Builds are not signed with a commercial certificate, so Windows may display a SmartScreen prompt on first launch — click **More info → Run anyway**.
 
-## Возможности
+## Features
 
-- **Независимая настройка каждого монитора:** интерактивная схема расположения дисплеев, настройка одного экрана или нескольких выбранных мониторов одновременно.
-- **Параметры цветокоррекции:**
-  - **Гамма** (`0.60–2.20`) — осветление или затемнение полутонов.
-  - **Цветовая температура** — плавный сдвиг в тёплые или холодные оттенки.
-  - **Насыщенность** — усиление или приглушение насыщенности цветов.
-  - **Каналы RGB** — раздельная настройка красного, зелёного и синего каналов.
-  - **Точность LUT** (`2–8 бит`) — выбор разрядности калибровки в настройках.
-- **Профили и пресеты:** неограниченное число профилей и набор встроенных пресетов (*нейтральный*, *приглушённый*, *тёплый*, *игровой*, *яркий*).
-- **Глобальные горячие клавиши без блокировки:** срабатывают из любого окна и в играх, не перехватывая саму клавишу у приложений; повторное нажатие клавиши активного профиля возвращает исходное изображение.
-- **Трей и сохранность настроек:** плавные переходы, значок в трее, опциональный автозапуск и автоматический возврат исходной калибровки при закрытии или паузе.
-- **30 языков и тема Windows:** автоматическая подстройка под светлую/тёмную тему и акцентный цвет персонализации Windows.
+- **Per-Monitor & Multi-Display Control:** Visual monitor layout map lets you tune each screen independently or adjust multiple selected displays together.
+- **Fine Color Adjustments:**
+  - **Gamma** (`0.60–2.20`) — brighten or dim midtones cleanly.
+  - **Color Temperature** — shift smoothly between warm (eye-friendly) and cool tones.
+  - **Saturation** — boost or mute display color intensity.
+  - **RGB Channels** — independent Red, Green, and Blue channel gamma offsets.
+  - **LUT Precision** (`2–8 bit`) — configurable calibration bit depth in Settings.
+- **Profiles & Built-in Presets:** Unlimited custom profiles plus ready-made presets (*Neutral*, *Dim*, *Warm*, *Game*, *Bright*).
+- **Non-Blocking Global Hotkeys:** Switch profiles from any window or full-screen game without intercepting the key press from active apps; pressing the active profile hotkey again toggles back to default calibration.
+- **Tray Integration & Safety:** Smooth ramp transitions, system tray quick menu, optional Windows autostart, and automatic restoration of your original display calibration on pause or exit.
+- **30 Built-in Languages & Native Win11 UI:** Automatically adapts to Windows Light/Dark mode and Personalization accent colors.
 
-## Как пользоваться
+## Quick Start
 
-1. **Запустите Balmy** через установщик или распакованный `Balmy.exe` из portable-архива.
-2. **Выберите дисплей** на схеме в карточке *«Дисплей»*. Для совместной настройки нескольких экранов используйте `Ctrl + клик` / `Shift + клик` или чекбокс в углу плитки; двойной клик по плитке подсвечивает номер монитора на экране.
-3. **Настройте картинку** слайдерами или нажмите на числовое значение справа от слайдера для точного ввода с клавиатуры.
-4. **Назначьте горячую клавишу** через значок клавиши в строке профиля (правый клик по профилю открывает переименование, дублирование, сортировку и удаление).
-5. **Управляйте из трея:**
-   - **Левый клик** — показать или скрыть окно.
-   - **Правый клик** — быстрое переключение профилей, пауза/продолжить и выход.
+1. **Launch Balmy** via the installer shortcut or unpacked `Balmy.exe` from the portable archive.
+2. **Select a monitor** on the *Display* layout card. To adjust several monitors together, use `Ctrl + Click` / `Shift + Click` or the corner checkbox on a display tile; double-clicking a tile highlights its monitor number on screen.
+3. **Adjust the picture** using sliders, or click the value box on the right of any slider for exact keyboard input.
+4. **Assign a hotkey** by clicking the keyboard icon on a profile row (right-click any profile for rename, duplicate, reorder, and delete).
+5. **Control from the system tray:**
+   - **Left-click** the Balmy tray icon to show or hide the window.
+   - **Right-click** to switch profiles, pause/resume, or exit safely.
 
-## Обновление и Portable
+## Upgrading & Portable Mode
 
-- **Обычная установка:** при выходе новой версии запустите новый `Balmy-Setup-*.exe` поверх — все профили, горячие клавиши и настройки сохранятся.
-- **Portable-режим:** распакуйте ZIP-архив целиком в отдельную папку. Наличие файла `Balmy.portable` изолирует все данные в папке `Data\` рядом с программой, не затрагивая установленную версию.
+- **Installer upgrades:** Run a newer `Balmy-Setup-*.exe` over an existing installation — all profiles, hotkeys, and settings are preserved automatically.
+- **Portable isolation:** Extract the ZIP archive completely into its own folder. The included `Balmy.portable` marker keeps all configuration and logs isolated inside the adjacent `Data\` directory without interfering with an installed copy.
 
-## Частые вопросы
+## FAQ
 
-**Не останется ли экран тёмным или жёлтым после закрытия программы?**
-Нет. Перед применением профилей Balmy сохраняет исходную калибровку дисплея и при паузе или выходе возвращает экран к исходному состоянию.
+**Will my screen stay tinted or dimmed after closing Balmy?**
+No. Balmy captures your display baseline before applying adjustments and restores the original calibration automatically when paused or exited.
 
-**Не будут ли глобальные горячие клавиши блокировать клавишу в играх?**
-Нет. Перехватчик работает в неблокирующем режиме: профиль переключается, а нажатие клавиши продолжает передаваться в активное окно.
+**Do global hotkeys block keys inside games or other apps?**
+No. Balmy listens for key triggers without swallowing input, so your keystrokes continue reaching the active application normally.
 
-## Лицензия и поддержка
+## License & Support
 
-- Условия бесплатного использования дома и на работе приведены в [LICENSE.txt](LICENSE.txt).
-- Поддержать автора: [Boosty](https://boosty.to/boyareberg/donate) | [DonationAlerts](https://www.donationalerts.com/r/boyartech)
-
-<details>
-<summary><b>English summary — Balmy for Windows 10 / 11 (x64 &amp; ARM64)</b></summary>
-
-**Balmy** is a lightweight freeware utility for Windows 10 and Windows 11 that adjusts **gamma** (`0.60–2.20`), **color temperature**, **saturation**, and **RGB channels** per monitor with non-blocking global hotkey switching.
-
-- **Per-monitor or multi-display control:** adjust individual displays or sync selected monitors from the visual layout card.
-- **Safe & convenient:** smooth transitions, system tray quick menu, optional autostart, automatic display state restoration on exit/pause, and 30 built-in UI languages.
-- **Download:** grab the user-level installer (`Balmy-Setup-x64.exe` / `Balmy-Setup-arm64.exe`) or portable ZIP (`Balmy-Portable-x64.zip` / `Balmy-Portable-arm64.zip`) from the [Latest Release](https://github.com/shicatamo/Balmy/releases/latest).
-- **License:** Free for personal and commercial use — see [LICENSE.txt](LICENSE.txt).
-
-</details>
+- Free for personal and commercial use — see [LICENSE.txt](LICENSE.txt).
+- Support development: [Boosty](https://boosty.to/boyareberg/donate) | [DonationAlerts](https://www.donationalerts.com/r/boyartech)
