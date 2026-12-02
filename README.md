@@ -1,4 +1,18 @@
 # <img src="docs/assets/balmy-logo.png" alt="Balmy" width="34" height="34" valign="middle" /> Balmy
+<table>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/2d263f2f-7d38-4153-be5a-da650d281c88" width="420" />
+      <br />
+      <b>Interface preview</b>
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/3aed0c18-aa5f-4767-92b3-813c9f91a828" width="420" />
+      <br />
+      <b>Settings view</b>
+    </td>
+  </tr>
+</table>
 
 **Monitor color, gamma, and saturation adjustment for Windows 10 and 11**
 
