@@ -2,12 +2,12 @@
 <table>
   <tr>
     <td align="center">
-      <img src="https://github.com/user-attachments/assets/2d263f2f-7d38-4153-be5a-da650d281c88" width="420" />
+      <img src="https://github.com/user-attachments/assets/75175432-c749-4c04-b716-c08b0a644013" width="987" alt="Interface preview" />
       <br />
       <b>Interface preview</b>
     </td>
     <td align="center">
-      <img src="https://github.com/user-attachments/assets/3aed0c18-aa5f-4767-92b3-813c9f91a828" width="420" />
+      <img src="https://github.com/user-attachments/assets/34aaac2f-f077-4ca9-b27e-359182cc1682" width="987" alt="Settings view"/>
       <br />
       <b>Settings view</b>
     </td>
