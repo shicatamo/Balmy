@@ -19,7 +19,7 @@
 
 [English](README.md) · **Русский**
 
-<a href="https://shicatamo.github.io/Balmy/ru/"><img src="https://github.com/user-attachments/assets/75175432-c749-4c04-b716-c08b0a644013" width="680" alt="Окно профилей Balmy с настройками цвета" /></a>
+<a href="https://shicatamo.github.io/Balmy/ru/"><img src="docs/assets/balmy-profiles.webp" width="680" alt="Окно профилей Balmy с настройками цвета" /></a>
 
 </div>
 
@@ -39,7 +39,7 @@
 <details>
 <summary>Настройки приложения</summary>
 
-<p align="center"><img src="https://github.com/user-attachments/assets/34aaac2f-f077-4ca9-b27e-359182cc1682" width="680" alt="Настройки Balmy" /></p>
+<p align="center"><img src="docs/assets/balmy-settings.webp" width="680" alt="Настройки Balmy" /></p>
 
 </details>
 
