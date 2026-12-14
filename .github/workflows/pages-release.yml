@@ -62,7 +62,7 @@ jobs:
         run: |
           node scripts/check-site.cjs _site
           node scripts/test-release.cjs docs "$RUNNER_TEMP/release.json"
-          find _site/assets -type f -name '*.js' -exec node --check {} \;
+          find _site/assets -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
       - name: Check that Pages uses GitHub Actions
         id: source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
