@@ -19,7 +19,9 @@
 
 [English](README.md) · **Русский**
 
-<a href="https://shicatamo.github.io/Balmy/ru/"><img src="docs/assets/balmy-profiles.webp" width="680" alt="Окно профилей Balmy с настройками цвета" /></a>
+<a href="https://shicatamo.github.io/Balmy/ru/"><img src="docs/assets/balmy-profiles.webp" width="680" alt="Интерактивная веб-демонстрация Balmy: профили" /></a>
+
+<sub>Интерактивное веб-демо. Нажми, чтобы попробовать.</sub>
 
 </div>
 
@@ -37,9 +39,9 @@
 [Все возможности](https://shicatamo.github.io/Balmy/ru/features/) · [Попробовать до / после](https://shicatamo.github.io/Balmy/ru/)
 
 <details>
-<summary>Настройки приложения</summary>
+<summary>Настройки в веб-демо</summary>
 
-<p align="center"><img src="docs/assets/balmy-settings.webp" width="680" alt="Настройки Balmy" /></p>
+<p align="center"><img src="docs/assets/balmy-settings.webp" width="680" alt="Интерактивная веб-демонстрация Balmy: настройки" /></p>
 
 </details>
 
