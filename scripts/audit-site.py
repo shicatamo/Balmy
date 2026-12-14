@@ -131,6 +131,23 @@ with sync_playwright() as pw:
             lp.locator('#verify-result[data-state="match"]').wait_for()
     check("Local SHA-256 verifier in both languages",verify_file)
     localized.close()
+    animated=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="no-preference")
+    ap=animated.new_page()
+    def animated_background():
+        ap.goto(base,wait_until="load")
+        ghost=ap.locator(".bits-ghost canvas[data-renderer]")
+        ghost.wait_for(state="attached",timeout=12000)
+        letter=ap.locator(".bits-letter canvas[data-renderer]")
+        letter.wait_for(state="attached",timeout=12000)
+        assert ghost.is_visible() and letter.is_visible()
+        if ghost.get_attribute("data-renderer")=="canvas2d":
+            before=ghost.evaluate("(c)=>c.toDataURL()")
+            ap.wait_for_function("(old)=>document.querySelector('.bits-ghost canvas').toDataURL()!==old",arg=before,timeout=5000)
+        ap.locator('[data-download]').first.click()
+        assert ap.locator('#downloadDialog').is_visible()
+        ap.keyboard.press('Escape')
+    check("Animated background and responsive download",animated_background)
+    animated.close()
     browser.close()
 (out/"smoke.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 for kind, rows in report.items():
