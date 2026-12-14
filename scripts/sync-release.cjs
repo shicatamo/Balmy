@@ -1,14 +1,17 @@
 'use strict';
+const policy=require('./release-policy.json');
 function renderRelease(release, files) {
   const repository='https://github.com/shicatamo/Balmy';
   const names=['Balmy-Setup-x64.exe','Balmy-Setup-arm64.exe','Balmy-Portable-x64.zip','Balmy-Portable-arm64.zip'];
   if (!release || release.draft!==false || release.prerelease!==false || typeof release.tag_name!=='string' || !/^v?\d+\.\d+\.\d+(?:\.\d+)?$/.test(release.tag_name)) throw Error('Expected a stable public numeric release tag');
+  if(release.tag_name!==policy.legacyTag && release.immutable!==true) throw Error('New public releases must be immutable');
   const tag=release.tag_name, version=tag.replace(/^v/,''), releaseUrl=repository+'/releases/tag/'+tag;
   if (!Array.isArray(release.assets) || release.assets.length!==names.length) throw Error('Expected exactly four official release assets');
   const assets=Object.fromEntries(names.map(name=>{
     const candidates=release.assets.filter(x=>x.name===name);
     const a=candidates[0],url=repository+'/releases/download/'+tag+'/'+name;
     if(candidates.length!==1||!a||a.state!=='uploaded'||!Number.isSafeInteger(a.size)||a.size<=0||!/^sha256:[a-f0-9]{64}$/i.test(a.digest||'')||a.browser_download_url!==url) throw Error('Incomplete or unverified asset metadata: '+name);
+    if(tag===policy.legacyTag && a.digest.slice(7).toLowerCase()!==policy.legacyAssets[name]) throw Error('Legacy release digest changed: '+name);
     return [name,{name,url,bytes:a.size,hash:a.digest.slice(7).toLowerCase()}];
   }));
   const size=(name,ru)=>{const s=(assets[name].bytes/1e6).toFixed(1);return ru?s.replace('.',',')+' МБ':s+' MB'};

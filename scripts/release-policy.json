@@ -1,0 +1,9 @@
+{
+  "legacyTag": "v1.0.0",
+  "legacyAssets": {
+    "Balmy-Portable-arm64.zip": "49c07e6bf24b4af7655ecbd1a37d540c6a6e3e0eab17ada8bb2e3ff4389aef23",
+    "Balmy-Portable-x64.zip": "ce3bcd207d4283a3c82ebacc165d2b0c7b4dcd601279bab8dcbc975595ed523c",
+    "Balmy-Setup-arm64.exe": "f33c96ea2b2daf1002cd7fb131a4002826302eb77589c5587e10b9105b01d6fa",
+    "Balmy-Setup-x64.exe": "71bb16a63b5ca314e7b8d737ea9852d171a582fd2e9e52e96644a7110ce2d036"
+  }
+}

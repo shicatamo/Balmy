@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/verify-downloads.py'
+      - 'scripts/release-policy.json'
       - '.github/workflows/release-integrity.yml'
   release:
     types: [published, edited]
