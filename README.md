@@ -19,7 +19,9 @@ Adjust gamma, saturation and color temperature. Switch profiles for gaming, work
 
 **English** · [Русский](README.ru.md)
 
-<a href="https://shicatamo.github.io/Balmy/"><img src="docs/assets/balmy-profiles.webp" width="680" alt="Balmy profiles window with display color controls" /></a>
+<a href="https://shicatamo.github.io/Balmy/"><img src="docs/assets/balmy-profiles.webp" width="680" alt="Balmy interactive browser demo: profiles" /></a>
+
+<sub>Interactive browser demo. Click to try it.</sub>
 
 </div>
 
@@ -37,9 +39,9 @@ Balmy also includes built-in presets, a system tray menu, Windows startup, resto
 [Explore features](https://shicatamo.github.io/Balmy/features/) · [Try before and after](https://shicatamo.github.io/Balmy/)
 
 <details>
-<summary>Application settings</summary>
+<summary>Settings in the browser demo</summary>
 
-<p align="center"><img src="docs/assets/balmy-settings.webp" width="680" alt="Balmy settings window" /></p>
+<p align="center"><img src="docs/assets/balmy-settings.webp" width="680" alt="Balmy interactive browser demo: settings" /></p>
 
 </details>
 
