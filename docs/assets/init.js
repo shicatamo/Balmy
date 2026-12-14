@@ -9,5 +9,10 @@ window.addEventListener('blur',()=>stage.classList.remove('interacting'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='compare')updateColor(false)});
 // Pause on keyboard focus, on hover, during pointer gestures, and while hidden. CSS owns the timeline.
 for(const d of $$('dialog')){const h=d.querySelector('h2');if(h){h.id=h.id||d.id+'Title';d.setAttribute('aria-labelledby',h.id)}}
-restorePrefs();localizeMeta();$('#clearPrefs').onclick=()=>{try{localStorage.removeItem(prefKey)}catch(e){} location.reload()};
+restorePrefs();localizeMeta();
+const desktop=matchMedia('(min-width:1051px)');
+$('#demoPreview').addEventListener('click',()=>activateDemo(true));
+document.addEventListener('balmy:render-ready',()=>activateDemo());
+desktop.addEventListener('change',()=>{if(!desktop.matches)activateDemo()});
+if(!desktop.matches)activateDemo();$('#clearPrefs').onclick=()=>{try{localStorage.removeItem(prefKey)}catch(e){} location.reload()};
 })();

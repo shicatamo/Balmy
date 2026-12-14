@@ -35,7 +35,7 @@ with sync_playwright() as pw:
               root.dataset.backgroundQuality=mobile?'mobile':'full';
               root.dataset.backgroundState='animated';
               document.querySelectorAll('.bits-ghost,.bits-letter').forEach(el=>el.append(document.createElement('canvas')));
-              document.querySelector('.shell').style.visibility='hidden';
+              document.querySelector('.shell').style.display='none';
               await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='./assets/reactbits.js';s.onload=ok;s.onerror=fail;document.head.append(s)});
             }""",{"mobile":kind=="tall"})
             page.locator(".bits-letter canvas[data-renderer=webgl2]").wait_for(state="attached",timeout=30000)
@@ -48,6 +48,8 @@ with sync_playwright() as pw:
                 ctx=context(browser,w,h,theme)
                 page=ctx.new_page()
                 page.goto(base+("ru/" if locale=="ru" else ""),wait_until="load")
+                if page.locator("#demoPreview").is_visible():
+                    page.locator("#demoPreview").click()
                 page.locator("#mainrows input").first.wait_for(state="attached")
                 page.add_style_tag(content="html,body{background:transparent!important}.bits-background{visibility:hidden!important}")
                 save(f"preview-{kind}-{locale}-{theme}.webp",page.locator("#appview").screenshot(omit_background=True,timeout=30000),86)

@@ -72,6 +72,7 @@ with sync_playwright() as pw:
                 page.locator("#downloadDialog").wait_for(state="hidden")
             check("Download modal and ARM64 link",downloads)
             def settings():
+                page.locator("#demoPreview").click()
                 page.locator('[data-page="settings"]').click(force=True)
                 assert page.locator("#settingspage").is_visible()
                 page.locator('[data-page="profiles"]').click(force=True)
@@ -114,6 +115,13 @@ with sync_playwright() as pw:
             ap.locator('html[data-background-state="poster"]').wait_for(state="attached",timeout=12000)
             assert ap.locator(".bits-background canvas").count()==0
             assert not ap.locator("#original").get_attribute("src")
+            assert ap.locator("#demoPreview").is_visible()
+            assert ap.locator("#mainrows input").count()==0
+            ap.locator("#demoPreview").focus()
+            ap.keyboard.press("Enter")
+            assert ap.locator("#app").is_visible()
+            assert ap.locator("#mainrows input").count()==3
+            assert ap.locator("#app [data-page=profiles]").evaluate("(e)=>e===document.activeElement")
             quality=ap.locator("html").get_attribute("data-background-quality")
             if quality=="software":
                 assert ap.locator("#app").evaluate("(e)=>getComputedStyle(e).backdropFilter")== "none"

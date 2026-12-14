@@ -346,9 +346,29 @@ html[data-background-quality="software"] body.light :is(.modal,.v6modal,.liveDia
 }
 
 /* Cheap first frame on every device; upgrade only after both worker effects draw. */
-.bits-background::before{content:"";position:absolute;inset:0;background:url("background-poster-dark.svg") center/cover no-repeat;opacity:1;pointer-events:none}
-body.light .bits-background::before{background-image:url("background-poster-light.svg")}
+.bits-background::before{content:"";position:absolute;inset:0;background:transparent;opacity:1;pointer-events:none}
+
 html[data-background-state="animated"] .bits-background::before{opacity:0;transition:opacity .2s ease-out}
 html:not([data-background-state="animated"]) .bits-background :is(.bits-ghost,.bits-letter){visibility:hidden;mask-image:none;mix-blend-mode:normal}
 .bits-background canvas[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.bits-background::before{transition:none!important}}
+
+/* Accessible preview-first mode: live controls are only built on intent or GPU upgrade. */
+#demoPreview{display:none}
+@media(min-width:1051px){
+html[data-demo-state="preview"] #appview #app{visibility:hidden!important;content-visibility:hidden;pointer-events:none}
+html[data-demo-state="preview"] #demoPreview:not([hidden]){display:grid;position:absolute;inset:0;place-items:end center;padding:0 0 3px;border:0;border-radius:8px;cursor:pointer;background:var(--demo-shot) center/contain no-repeat;z-index:2}
+#demoPreview span{padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);font-size:12px;line-height:1.4;box-shadow:0 2px 6px #0002}
+#demoPreview:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#demoPreview:hover span{border-color:var(--accent)}
+html[lang="en"]{--demo-shot:url("preview-wide-en-dark.webp")}
+html[lang="ru"]{--demo-shot:url("preview-wide-ru-dark.webp")}
+html[lang="en"][data-demo-material="light"]{--demo-shot:url("preview-wide-en-light.webp")}
+html[lang="ru"][data-demo-material="light"]{--demo-shot:url("preview-wide-ru-light.webp")}
+}
+@media(min-width:1051px) and (max-height:800px){
+html[lang="en"]{--demo-shot:url("preview-compact-en-dark.webp")}
+html[lang="ru"]{--demo-shot:url("preview-compact-ru-dark.webp")}
+html[lang="en"][data-demo-material="light"]{--demo-shot:url("preview-compact-en-light.webp")}
+html[lang="ru"][data-demo-material="light"]{--demo-shot:url("preview-compact-ru-light.webp")}
+}

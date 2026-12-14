@@ -42,6 +42,7 @@ function start(){
     clearTimeout(timer);
     root.dataset.backgroundQuality=mobile.matches?'mobile':'full';
     root.dataset.backgroundState='animated';
+    document.dispatchEvent(new Event('balmy:render-ready'));
     Object.values(canvases).forEach(c=>{c.hidden=false;c.dataset.renderer='webgl2-worker';});
     observer=new ResizeObserver(()=>sync(true));
     document.querySelectorAll('.bits-ghost,.bits-letter').forEach(el=>observer.observe(el));
