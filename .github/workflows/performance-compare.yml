@@ -1,0 +1,83 @@
+name: Balmy performance A/B comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [performance-v2]
+    paths:
+      - 'docs/**'
+      - 'scripts/compare-motion.py'
+      - '.github/workflows/performance-compare.yml'
+permissions:
+  contents: read
+concurrency:
+  group: balmy-performance-comparison
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          ref: 5a4fc7fe42fc86df7780649acc8d88fcca5e3a8b
+          path: benchmark-baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build both versions against identical release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          mkdir -p "$RUNNER_TEMP/baseline-root" "$RUNNER_TEMP/candidate-root" performance-results
+          node benchmark-baseline/scripts/sync-release.cjs benchmark-baseline/docs "$RUNNER_TEMP/baseline-root/Balmy" "$RUNNER_TEMP/release.json"
+          node scripts/sync-release.cjs docs "$RUNNER_TEMP/candidate-root/Balmy" "$RUNNER_TEMP/release.json"
+          python -m http.server 8770 --bind 127.0.0.1 --directory "$RUNNER_TEMP/baseline-root" > "$RUNNER_TEMP/baseline.log" 2>&1 &
+          python -m http.server 8769 --bind 127.0.0.1 --directory "$RUNNER_TEMP/candidate-root" > "$RUNNER_TEMP/candidate.log" 2>&1 &
+      - name: Compare active animation and interaction
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+          python scripts/compare-motion.py
+      - name: Three paired Lighthouse samples per viewport
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          for mode in mobile desktop; do
+            flags=()
+            if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+            for round in 1 2 3; do
+              order=(baseline candidate)
+              if [ "$round" = 2 ]; then order=(candidate baseline); fi
+              for version in "${order[@]}"; do
+                port=8770
+                if [ "$version" = candidate ]; then port=8769; fi
+                npx --yes lighthouse@13.8.0 "http://127.0.0.1:$port/Balmy/" "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="performance-results/$version-$mode-$round.json" --quiet
+              done
+            done
+          done
+          python - <<'PY'
+          import json, statistics
+          from pathlib import Path
+          rows=[]
+          for mode in ("mobile","desktop"):
+              for version in ("baseline","candidate"):
+                  reports=[json.loads(Path(f"performance-results/{version}-{mode}-{i}.json").read_text()) for i in range(1,4)]
+                  scores=[round(r["categories"]["performance"]["score"]*100) for r in reports]
+                  tbt=[r["audits"]["total-blocking-time"]["numericValue"] for r in reports]
+                  rows.append({"version":version,"mode":mode,"scores":scores,"median":statistics.median(scores),"medianTbtMs":round(statistics.median(tbt)),"otherCategories":{k:min(r["categories"][k]["score"] for r in reports)*100 for k in ("accessibility","best-practices","seo")}})
+          Path("performance-results/lighthouse-summary.json").write_text(json.dumps(rows,indent=2))
+          print("PAIRED LIGHTHOUSE "+json.dumps(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balmy-paired-performance
+          path: performance-results/
+          retention-days: 14
