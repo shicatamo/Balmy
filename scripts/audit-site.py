@@ -49,7 +49,7 @@ with sync_playwright() as pw:
             try:
                 response=page.goto(base+path,wait_until="load",timeout=30000)
                 if page.locator(".bits-background").count():
-                    page.wait_for_function("document.documentElement.dataset.backgroundState === 'poster' || document.documentElement.dataset.backgroundState === 'animated'",timeout=12000)
+                    page.locator('html[data-background-state="poster"], html[data-background-state="animated"]').wait_for(state="attached",timeout=12000)
                 page.wait_for_timeout(250)
                 row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.hasAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
                 row["status"]=response.status if response else None
@@ -89,7 +89,7 @@ with sync_playwright() as pw:
                 page.locator('[data-scene="landscape"]').click()
                 assert page.locator('[data-scene="landscape"]').get_attribute("aria-pressed")=="true"
                 page.locator('[data-preset="warm"]').click()
-                page.wait_for_function("document.querySelector('#original').complete && document.querySelector('#original').naturalWidth>0")
+                page.wait_for_function("()=>document.querySelector('#original').complete && document.querySelector('#original').naturalWidth>0")
             check("Before/after demo and presets",compare)
             def theme_switch():
                 page.locator("#theme").click()
@@ -111,7 +111,7 @@ with sync_playwright() as pw:
     def adaptive_material():
         for path in ("","ru/"):
             ap.goto(base+path,wait_until="load")
-            ap.wait_for_function("document.documentElement.dataset.backgroundState === 'poster'",timeout=12000)
+            ap.locator('html[data-background-state="poster"]').wait_for(state="attached",timeout=12000)
             assert ap.locator(".bits-background canvas").count()==0
             assert not ap.locator("#original").get_attribute("src")
             quality=ap.locator("html").get_attribute("data-background-quality")
@@ -124,6 +124,28 @@ with sync_playwright() as pw:
             ap.keyboard.press("Escape")
             ap.locator("#downloadDialog").wait_for(state="hidden")
     check("Adaptive material with motion enabled in both languages",adaptive_material)
+    def worker_integration():
+        # Force only the isolated test instance to run real shaders on SwiftShader.
+        # The production capability gate remains untouched.
+        ap.goto(base,wait_until="load")
+        result=ap.evaluate("""()=>new Promise((resolve,reject)=>{
+          const w=new Worker('./assets/render-worker.js');
+          const canvases={};
+          for(const k of ['ghost','letter']){
+            const c=document.createElement('canvas');c.width=c.height=1;c.style.display='none';
+            document.body.append(c);canvases[k]=c.transferControlToOffscreen();
+          }
+          const timer=setTimeout(()=>{w.terminate();reject(Error('worker initialization timed out'))},25000);
+          w.onerror=e=>{clearTimeout(timer);w.terminate();reject(Error(e.message))};
+          w.onmessage=({data:m})=>{
+            if(m.type==='error'){clearTimeout(timer);w.terminate();reject(Error(m.reason))}
+            if(m.type==='ready'){clearTimeout(timer);w.terminate();resolve('both real shader frames rendered')}
+          };
+          const size={clientWidth:320,clientHeight:200};
+          w.postMessage({type:'start',canvases,sizes:{ghost:{...size},letter:{...size}},mobile:true,state:{light:false,reduced:true,motionOff:true,hidden:false,dpr:1}},Object.values(canvases));
+        })""")
+        assert result=="both real shader frames rendered"
+    check("Actual worker shader initialization (isolated software GPU integration)",worker_integration)
     adaptive.close()
     # Both canonical language URLs must remain stable even with a Russian browser locale.
     localized=browser.new_context(locale="ru-RU",reduced_motion="reduce")

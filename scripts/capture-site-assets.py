@@ -38,7 +38,8 @@ with sync_playwright() as pw:
               document.querySelector('.shell').style.visibility='hidden';
               await new Promise((ok,fail)=>{const s=document.createElement('script');s.src='./assets/reactbits.js';s.onload=ok;s.onerror=fail;document.head.append(s)});
             }""",{"mobile":kind=="tall"})
-            page.wait_for_function("document.querySelectorAll('.bits-background canvas[data-renderer=webgl2]').length===2",timeout=30000)
+            page.locator(".bits-letter canvas[data-renderer=webgl2]").wait_for(state="attached",timeout=30000)
+            page.locator(".bits-ghost canvas[data-renderer=webgl2]").wait_for(state="attached",timeout=30000)
             page.wait_for_timeout(500)
             save(f"poster-{kind}-{theme}.webp",page.screenshot(timeout=30000))
             ctx.close()
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
                 ctx=context(browser,w,h,theme)
                 page=ctx.new_page()
                 page.goto(base+("ru/" if locale=="ru" else ""),wait_until="load")
-                page.wait_for_function("document.querySelectorAll('#mainrows input').length>0")
+                page.locator("#mainrows input").first.wait_for(state="attached")
                 page.add_style_tag(content="html,body{background:transparent!important}.bits-background{visibility:hidden!important}")
                 save(f"preview-{kind}-{locale}-{theme}.webp",page.locator("#appview").screenshot(omit_background=True,timeout=30000),86)
                 ctx.close()

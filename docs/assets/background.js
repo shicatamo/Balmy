@@ -2,6 +2,7 @@
 'use strict';
 const root=document.documentElement;
 const base=new URL('./',document.currentScript.src);
+if(!document.querySelector('.bits-ghost')||!document.querySelector('.bits-letter'))return;
 const mobile=matchMedia('(max-width:760px)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let worker=null,timer=0,observer=null,active=false,canvases=null;
