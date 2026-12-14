@@ -1,0 +1,43 @@
+name: Balmy compositor diagnostics
+on:
+  workflow_dispatch:
+  push:
+    branches: [performance-compositor]
+    paths:
+      - 'scripts/profile-compositor.py'
+      - '.github/workflows/compositor-profile.yml'
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Prepare isolated candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          mkdir -p "$RUNNER_TEMP/site-root"
+          node scripts/sync-release.cjs docs "$RUNNER_TEMP/site-root/Balmy" "$RUNNER_TEMP/release.json"
+          python -m http.server 8769 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site-root" > "$RUNNER_TEMP/server.log" 2>&1 &
+      - name: Profile compositor without changing published design
+        run: |
+          python -m pip install playwright==1.56.0 Pillow==11.3.0
+          python -m playwright install --with-deps chromium
+          python scripts/profile-compositor.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balmy-compositor-diagnostics
+          path: compositor-results/
+          retention-days: 14
