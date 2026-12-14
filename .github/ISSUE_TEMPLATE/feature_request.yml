@@ -1,0 +1,41 @@
+name: Feature request / Предложение
+description: Suggest an improvement for Balmy / Предложить улучшение
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Russian are both welcome. / Можно писать на русском или английском.
+        Please check existing issues before submitting a suggestion.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Раздел
+      options:
+        - Color controls / Настройки цвета
+        - Profiles and hotkeys / Профили и горячие клавиши
+        - Interface and accessibility / Интерфейс и доступность
+        - Monitor compatibility / Совместимость мониторов
+        - Installation and updates / Установка и обновления
+        - Website / Сайт
+        - Other / Другое
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to improve? / Что хотелось бы улучшить?
+      description: Describe your use case or the problem you face.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution / Предложение
+      description: Describe how the feature should work.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context / Дополнительная информация
+      description: Optional examples, alternatives, or screenshots. Do not include personal data.

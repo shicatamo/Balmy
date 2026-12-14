@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Balmy FAQ and guides (EN)
+    url: https://shicatamo.github.io/Balmy/faq/
+    about: Frequently asked questions and compatibility information.
+  - name: Частые вопросы Balmy (RU)
+    url: https://shicatamo.github.io/Balmy/ru/faq/
+    about: Ответы на частые вопросы и информация о совместимости.
