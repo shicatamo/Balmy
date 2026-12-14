@@ -24,7 +24,46 @@ function drawFibers(light){
  }
  gc.putImageData(fiberFrame,0,0);
 }
-function draw(){const light=document.body.classList.contains('light');if(gc){drawFibers(light)}
+// One in-flight frame and one replaceable pending frame; never queue old animation frames.
+let fiberWorker=null,fiberBusy=false,fiberQueued=null,fiberActive=null,fiberSerial=0,fiberTimer=0;
+function localFiber(light){
+ drawFibers(light);gc.canvas.dataset.fiberReady='true';gc.canvas.dataset.fiberThread='main';
+}
+function failFiber(){
+ clearTimeout(fiberTimer);fiberWorker?.terminate();fiberWorker=null;fiberBusy=false;fiberQueued=null;fiberActive=null;
+ if(gc&&w&&h)localFiber(document.body.classList.contains('light'));
+}
+function dispatchFiber(){
+ if(!fiberWorker||fiberBusy||!fiberQueued)return;
+ fiberBusy=true;fiberActive=fiberQueued;fiberQueued=null;
+ try{fiberWorker.postMessage(fiberActive);fiberTimer=setTimeout(failFiber,5000);}catch{failFiber();}
+}
+if(gc&&typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
+ try{
+  fiberWorker=new Worker(new URL('fiber-worker.js',document.currentScript.src));
+  fiberWorker.onerror=e=>{e.preventDefault();failFiber();};
+  fiberWorker.onmessage=({data:m})=>{
+   clearTimeout(fiberTimer);fiberBusy=false;
+   const active=fiberActive;fiberActive=null;
+   if(m.error||!m.bitmap){failFiber();return;}
+   const b=m.bitmap;
+   try{
+    if(active&&m.id===active.id&&b.width===gc.canvas.width&&b.height===gc.canvas.height&&active.light===document.body.classList.contains('light')&&!document.hidden){
+      gc.save();try{gc.setTransform(1,0,0,1,0,0);gc.clearRect(0,0,b.width,b.height);gc.drawImage(b,0,0);}finally{gc.restore();}
+      gc.canvas.dataset.fiberReady='true';gc.canvas.dataset.fiberThread='worker';
+    }
+   }catch{failFiber();}finally{b.close();}
+   dispatchFiber();
+  };
+ }catch{fiberWorker=null;}
+}
+function requestFiber(light){
+ if(!fiberWorker){localFiber(light);return;}
+ if(document.hidden)return;
+ fiberQueued={id:++fiberSerial,pw:gc.canvas.width,ph:gc.canvas.height,w,t,light};
+ dispatchFiber();
+}
+function draw(){const light=document.body.classList.contains('light');if(gc){requestFiber(light)}
 if(lc){
 const randomGlyph=()=>chars[Math.random()*chars.length|0];
 if(allowed() && t>=nextBurst && cols>7 && rows>4){

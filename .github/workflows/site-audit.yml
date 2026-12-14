@@ -2,7 +2,7 @@ name: Balmy technical audit
 on:
   workflow_dispatch:
   push:
-    branches: [main, performance-pass]
+    branches: [main, performance-pass, renderer-worker]
     paths:
       - '.github/workflows/site-audit.yml'
       - 'scripts/audit-site.py'
