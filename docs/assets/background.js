@@ -20,7 +20,7 @@ function start(){
  if(!window.Worker||!window.OffscreenCanvas||!HTMLCanvasElement.prototype.transferControlToOffscreen){fallback();return;}
  root.dataset.backgroundState='probing';
  try{
-  worker=new Worker(new URL('render-worker.js',base));
+  worker=new Worker(new URL('cap-worker.js',base));
   worker.onerror=fallback;
   timer=setTimeout(fallback,3000);
   worker.onmessage=({data:m})=>{

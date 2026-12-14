@@ -10,6 +10,9 @@ on:
       - 'scripts/audit-http.py'
       - 'scripts/summarize-performance.cjs'
       - 'docs/**'
+concurrency:
+  group: balmy-site-audit-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -66,14 +69,16 @@ jobs:
           python scripts/audit-http.py --directory "$RUNNER_TEMP/site-root" --port 8770 > "$RUNNER_TEMP/gzip-server.log" 2>&1 &
           for attempt in {1..20}; do curl -fsS http://127.0.0.1:8770/Balmy/ >/dev/null && break; sleep 1; done
           export CHROME_PATH="$(command -v google-chrome)"
-          for locale in en ru; do
-            suffix=""
-            if [ "$locale" = ru ]; then suffix="ru/"; fi
-            for mode in mobile desktop; do
-              flags=()
-              if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
-              for trial in 1 2 3 4 5; do
-                npx --yes lighthouse@13.8.0 "http://127.0.0.1:8770/Balmy/$suffix" "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/gzip-$locale-$mode-$trial.json" --quiet
+          # Interleave locales and viewports so chronological runner variation is visible.
+          # Every trial is retained and included in acceptance; no retries or discarded scores.
+          for trial in 1 2 3 4 5; do
+            for locale in en ru; do
+              suffix=""
+              if [ "$locale" = ru ]; then suffix="ru/"; fi
+              for mode in mobile desktop; do
+                flags=()
+                if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+                npx --yes lighthouse@13.8.0 "http://127.0.0.1:8770/Balmy/$suffix" "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/gzip-$locale-$mode-$trial.json" --save-assets --quiet
               done
             done
           done
