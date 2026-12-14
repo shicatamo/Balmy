@@ -2,10 +2,11 @@
 // Only a compatibility renderer of the same two effects when WebGL2 is unavailable.
 function fallback(selector){let c=document.querySelector(selector);if(c.dataset.renderer==='webgl2')return [c,null];const replacement=c.cloneNode(false);c.replaceWith(replacement);replacement.dataset.renderer='canvas2d';return [replacement,replacement.getContext('2d')];}
 const [g,gc]=fallback('.bits-ghost canvas'),[l,lc]=fallback('.bits-letter canvas');if(!gc&&!lc)return;
+const compact=matchMedia('(max-width:760px)').matches||document.documentElement.dataset.backgroundQuality==='software';
 const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789', reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let w=0,h=0,t=0,last=0,raf=0,grid=[],glyphTick=-1,cols=0,rows=0,nextWord=2000,nextBurst=0;
 const allowed=()=>!document.hidden&&!reduced.matches&&!document.body.classList.contains('no-motion');
-function size(){const r=g.parentElement.getBoundingClientRect();const nw=Math.max(1,Math.round(r.width)),nh=Math.max(1,Math.round(r.height));if(nw===w&&nh===h)return;w=nw;h=nh;for(const c of [gc,lc])if(c){const d=Math.min(devicePixelRatio||1,2,3840/Math.max(w,h));c.canvas.width=Math.round(w*d);c.canvas.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0)}grid=[];cols=Math.ceil(w/14);rows=Math.ceil(h/18);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)grid.push({x:8+c*14,y:10+r*18,ch:chars[Math.random()*chars.length|0],start:0,end:0,color:0,word:null});glyphTick=-1;draw();wake()}
+function size(){const r=g.parentElement.getBoundingClientRect();const nw=Math.max(1,Math.round(r.width)),nh=Math.max(1,Math.round(r.height));if(nw===w&&nh===h)return;w=nw;h=nh;for(const c of [gc,lc])if(c){const d=Math.min(devicePixelRatio||1,compact?1:1.5,(compact?1280:2560)/Math.max(w,h));c.canvas.width=Math.round(w*d);c.canvas.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0)}grid=[];cols=Math.ceil(w/14);rows=Math.ceil(h/18);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)grid.push({x:8+c*14,y:10+r*18,ch:chars[Math.random()*chars.length|0],start:0,end:0,color:0,word:null});glyphTick=-1;draw();wake()}
 let fiberFrame=null,stampCache=new Map(),sampleX=null;
 function makeStamp(radius,fx,fy){const pixels=[],extent=Math.ceil(radius+1);for(let y=-extent;y<=extent;y++)for(let x=-extent;x<=extent;x++){const coverage=Math.max(0,Math.min(1,radius+.5-Math.hypot(x+.5-fx,y+.5-fy)));if(coverage>0)pixels.push(x,y,coverage)}return pixels;}
 function drawFibers(light){
@@ -35,7 +36,7 @@ const tick=Math.floor(t/65),changed=tick!==glyphTick;glyphTick=tick;
 lc.clearRect(0,0,w,h);lc.font='13px Consolas, monospace';lc.textAlign='center';lc.textBaseline='middle';
 for(const c of grid){if(t<c.start||t>=c.end)continue;const locked=c.word&&t>=c.word.lock&&t<c.word.unlock;if(locked)c.ch=c.word.ch;else if(changed)c.ch=randomGlyph();const age=t-c.start,remain=c.end-t;lc.globalAlpha=(locked?.60:.72*Math.min(1,age/120,remain/430));lc.fillStyle=(light?['#263d4c','#0f9f6e']:['#ffffff','#61dca3'])[c.color];lc.fillText(c.ch,c.x,c.y);}lc.globalAlpha=1;
 }}
-function loop(now){raf=0;if(!allowed())return;if(!last)last=now;if(now-last>=33){t+=Math.min(100,now-last);last=now;draw()}raf=requestAnimationFrame(loop)}
+function loop(now){raf=0;if(!allowed())return;if(!last)last=now;if(now-last>=(compact?55:33)){t+=Math.min(100,now-last);last=now;draw()}raf=requestAnimationFrame(loop)}
 function wake(){cancelAnimationFrame(raf);raf=0;last=0;if(allowed())raf=requestAnimationFrame(loop);else draw()}
 new ResizeObserver(size).observe(g.parentElement);const obs=new MutationObserver(wake);obs.observe(document.body,{attributes:true,attributeFilter:['class']});document.querySelectorAll('dialog').forEach(d=>obs.observe(d,{attributes:true,attributeFilter:['open']}));document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake);size();
 })();

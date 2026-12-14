@@ -48,8 +48,10 @@ with sync_playwright() as pw:
             row={"path":path or "/","viewport":width,"theme":theme}
             try:
                 response=page.goto(base+path,wait_until="load",timeout=30000)
+                if page.locator(".bits-ghost canvas").count():
+                    page.wait_for_function("document.querySelector('.bits-ghost canvas')?.dataset.renderer",timeout=12000)
                 page.wait_for_timeout(250)
-                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
+                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
                 row["status"]=response.status if response else None
                 if path in ("","ru/","download/","ru/download/"):
                     page.screenshot(path=str(out/("page-"+(path.replace("/","-") or "en-home")+str(width)+".png")),full_page=True,timeout=15000)
