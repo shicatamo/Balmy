@@ -26,10 +26,11 @@
   <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
   <link rel="icon" href="../assets/favicon.ico" />
   <link rel="stylesheet" href="../assets/style.css" />
+  <link rel="stylesheet" href="../assets/pages.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Balmy","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","processorRequirements":"x64, ARM64","softwareVersion":"1.0.0","softwareRequirements":"Windows 10 (1809+) or Windows 11; self-contained","inLanguage":"en","description":"Windows 10 and 11 utility for adjusting monitor gamma, screen saturation, color temperature, and RGB channels with saved profiles and hotkeys.","url":"https://shicatamo.github.io/Balmy/","downloadUrl":"https://github.com/shicatamo/Balmy/releases/latest","license":"https://github.com/shicatamo/Balmy/blob/main/LICENSE.txt","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"screenshot":"https://shicatamo.github.io/Balmy/assets/og-preview-en.png"}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Balmy","item":"https://shicatamo.github.io/Balmy/"},{"@type":"ListItem","position":2,"name":"Download","item":"https://shicatamo.github.io/Balmy/download/"}]}</script>
 </head>
-<body>
+<body><div class="background bits-background" aria-hidden="true"><div class="bits-ghost"><canvas></canvas></div><div class="bits-letter"><canvas></canvas></div></div>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container nav-bar">
@@ -48,9 +49,7 @@
         </ul>
       </nav>
       <div class="nav-actions">
-        <div class="lang-switch" aria-label="Page language">
-          <span>EN</span><a href="../ru/download/">RU</a>
-        </div>
+        <button class="nav-icon" type="button" data-page-theme aria-label="Light theme" title="Change theme" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><a class="nav-icon" data-page-language href="../ru/download/" hreflang="ru" aria-label="Русский" title="Русский"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></a>
       </div>
     </div>
   </header>
@@ -61,24 +60,17 @@
       <h1>Download Balmy v1.0.0</h1>
       <p class="lead">Pick the standard per-user installer or the portable ZIP archive. Everything needed to run is already bundled.</p>
       <p data-arch-hint hidden class="note-box">Your browser reports an ARM processor. Use the ARM64 package below.</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Edition</th><th>Architecture</th><th>File</th><th>Details</th></tr></thead>
-          <tbody>
-            <tr><td>Installer</td><td>Windows x64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Setup-x64.exe">Balmy-Setup-x64.exe</a></td><td>Recommended for standard PCs and laptops, no admin rights needed</td></tr>
-            <tr><td>Installer</td><td>Windows ARM64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Setup-arm64.exe">Balmy-Setup-arm64.exe</a></td><td>Built for Windows on ARM devices, untested on physical ARM hardware</td></tr>
-            <tr><td>Portable ZIP</td><td>Windows x64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Portable-x64.zip">Balmy-Portable-x64.zip</a></td><td>Unpack and run without installing</td></tr>
-            <tr><td>Portable ZIP</td><td>Windows ARM64</td><td><a href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Portable-arm64.zip">Balmy-Portable-arm64.zip</a></td><td>Portable ARM64 archive, untested on physical ARM hardware</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <div class="download-grid"><article class="download-card"><header><span class="package-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-10 3v5m2-5v5"/></svg></span><div><h2>Installer · x64</h2><p class="package-meta">Windows · 22.5 MB</p></div></header><p>Standard installation without administrator rights.</p><a class="btn btn-primary" href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Setup-x64.exe"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</a><span class="filename">Balmy-Setup-x64.exe</span><details><summary>SHA-256</summary><code>71bb16a63b5ca314e7b8d737ea9852d171a582fd2e9e52e96644a7110ce2d036</code></details></article>
+<article class="download-card"><header><span class="package-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-10 3v5m2-5v5"/></svg></span><div><h2>Installer · ARM64</h2><p class="package-meta">Windows · 21.4 MB</p></div></header><p>Standard installation without administrator rights. Not tested on physical ARM hardware.</p><a class="btn btn-secondary" href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Setup-arm64.exe"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</a><span class="filename">Balmy-Setup-arm64.exe</span><details><summary>SHA-256</summary><code>f33c96ea2b2daf1002cd7fb131a4002826302eb77589c5587e10b9105b01d6fa</code></details></article>
+<article class="download-card"><header><span class="package-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-10 3v5m2-5v5"/></svg></span><div><h2>Portable · x64</h2><p class="package-meta">Windows · 31.5 MB</p></div></header><p>Extract the archive and run Balmy without installation.</p><a class="btn btn-secondary" href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Portable-x64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</a><span class="filename">Balmy-Portable-x64.zip</span><details><summary>SHA-256</summary><code>ce3bcd207d4283a3c82ebacc165d2b0c7b4dcd601279bab8dcbc975595ed523c</code></details></article>
+<article class="download-card"><header><span class="package-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-10 3v5m2-5v5"/></svg></span><div><h2>Portable · ARM64</h2><p class="package-meta">Windows · 30.6 MB</p></div></header><p>Extract the archive and run Balmy without installation. Not tested on physical ARM hardware.</p><a class="btn btn-secondary" href="https://github.com/shicatamo/Balmy/releases/download/v1.0.0/Balmy-Portable-arm64.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download</a><span class="filename">Balmy-Portable-arm64.zip</span><details><summary>SHA-256</summary><code>49c07e6bf24b4af7655ecbd1a37d540c6a6e3e0eab17ada8bb2e3ff4389aef23</code></details></article></div>
       <div class="cta-row" style="margin-top:18px">
         <a class="btn btn-primary" href="https://github.com/shicatamo/Balmy/releases/tag/v1.0.0">Open GitHub Release v1.0.0</a>
         <a class="btn btn-secondary" href="../guides/">View Quick Guide</a>
       </div>
 
       <div class="callout">
-        Official executables are not currently signed with a commercial certificate, so Windows Defender SmartScreen may display a prompt on first run after downloading. Click More info and then Run anyway.
+        Official executables are not currently signed with a commercial certificate, so Windows Defender SmartScreen may display a prompt on first run after downloading. Download only from the official repository and verify the SHA-256 checksum if needed.
       </div>
 
       <div class="grid-2" style="margin-top:24px">
@@ -110,11 +102,16 @@
         <a href="https://github.com/shicatamo/Balmy">GitHub</a>
         <a href="https://github.com/shicatamo/Balmy/releases/latest">Download</a>
         <a href="../ru/download/">Русский</a>
+        <a href="../privacy-en.html">Privacy</a>
+        <a href="../THIRD-PARTY-NOTICES.txt">Licenses</a>
         <a href="https://boosty.to/boyareberg/donate">Boosty</a>
-        <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>
+        <a href="https://dalink.to/boyartech">DonationAlerts</a>
       </div>
     </div>
   </footer>
+  <script src="../assets/pages.js" defer></script>
   <script src="../assets/app.js" defer></script>
+  <script src="../assets/reactbits.js" defer></script>
+  <script src="../assets/fallback.js" defer></script>
 </body>
 </html>

@@ -26,9 +26,10 @@
   <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
   <link rel="icon" href="../../assets/favicon.ico" />
   <link rel="stylesheet" href="../../assets/style.css" />
+  <link rel="stylesheet" href="../../assets/pages.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Balmy","item":"https://shicatamo.github.io/Balmy/ru/"},{"@type":"ListItem","position":2,"name":"Возможности","item":"https://shicatamo.github.io/Balmy/ru/features/"}]}</script>
 </head>
-<body>
+<body><div class="background bits-background" aria-hidden="true"><div class="bits-ghost"><canvas></canvas></div><div class="bits-letter"><canvas></canvas></div></div>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
   <header class="site-header">
     <div class="container nav-bar">
@@ -47,9 +48,7 @@
         </ul>
       </nav>
       <div class="nav-actions">
-        <div class="lang-switch" aria-label="Язык страницы">
-          <a href="../../features/">EN</a><span>RU</span>
-        </div>
+        <button class="nav-icon" type="button" data-page-theme aria-label="Светлая тема" title="Сменить тему" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><a class="nav-icon" data-page-language href="../../features/" hreflang="en" aria-label="English" title="English"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></a>
       </div>
     </div>
   </header>
@@ -100,11 +99,16 @@
         <a href="https://github.com/shicatamo/Balmy">GitHub</a>
         <a href="https://github.com/shicatamo/Balmy/releases/latest">Скачать</a>
         <a href="../../features/">English</a>
+        <a href="../../privacy-ru.html">Конфиденциальность</a>
+        <a href="../../THIRD-PARTY-NOTICES.txt">Лицензии</a>
         <a href="https://boosty.to/boyareberg/donate">Boosty</a>
-        <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>
+        <a href="https://dalink.to/boyartech">DonationAlerts</a>
       </div>
     </div>
   </footer>
+  <script src="../../assets/pages.js" defer></script>
   <script src="../../assets/app.js" defer></script>
+  <script src="../../assets/reactbits.js" defer></script>
+  <script src="../../assets/fallback.js" defer></script>
 </body>
 </html>

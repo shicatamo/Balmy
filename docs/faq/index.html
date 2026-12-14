@@ -26,10 +26,11 @@
   <meta name="theme-color" content="#f4f5f8" media="(prefers-color-scheme: light)" />
   <link rel="icon" href="../assets/favicon.ico" />
   <link rel="stylesheet" href="../assets/style.css" />
+  <link rel="stylesheet" href="../assets/pages.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I change monitor gamma in Windows 11?","acceptedAnswer":{"@type":"Answer","text":"Open Balmy, pick your monitor in the Display section, and drag the Gamma slider from 0.60 to 2.20. Changes take effect immediately without running the Windows calibration wizard."}},{"@type":"Question","name":"How do I adjust screen saturation?","acceptedAnswer":{"@type":"Answer","text":"Move the Saturation slider from -100 to +100. Because of how Windows handles desktop color transforms, saturation adjusts across all active screens together, while gamma, temperature, and RGB channels can be configured per display."}},{"@type":"Question","name":"How do I change color temperature?","acceptedAnswer":{"@type":"Answer","text":"Use the Color Temperature slider to make the screen warmer or cooler, per monitor, without relying on external monitor OSD buttons."}},{"@type":"Question","name":"Can I configure two monitors separately?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each saved profile stores independent gamma, color temperature, and RGB channel adjustments for each connected display."}},{"@type":"Question","name":"Can I switch profiles using keyboard shortcuts?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click the key badge next to any profile to bind a hotkey. Pressing that shortcut again toggles the profile off and returns to your original screen colors."}},{"@type":"Question","name":"Do hotkeys stop keys from working in games or typing?","acceptedAnswer":{"@type":"Answer","text":"No. Balmy reads the key event without blocking it, so the same key continues working in active windows and games."}},{"@type":"Question","name":"Does Balmy work in fullscreen games?","acceptedAnswer":{"@type":"Answer","text":"Settings usually stay active in desktop apps and borderless windowed mode. Games running in exclusive fullscreen mode often manage or override video card gamma curves on their own."}},{"@type":"Question","name":"Does Balmy work with NVIDIA, AMD, and Intel graphics?","acceptedAnswer":{"@type":"Answer","text":"Balmy relies on standard Windows display interfaces rather than vendor-specific GPU tools. Actual support depends on the graphics driver, display connection, and Windows output mode."}},{"@type":"Question","name":"Does Balmy support HDR displays?","acceptedAnswer":{"@type":"Answer","text":"When Windows HDR is enabled on a display, Windows blocks software gamma, color temperature, and RGB updates for it. Balmy skips curve updates on active HDR displays while continuing to work on SDR monitors. Global screen saturation still applies system-wide and can affect output when not set to 0."}},{"@type":"Question","name":"Do I need to install .NET separately?","acceptedAnswer":{"@type":"Answer","text":"No. Both installer and portable releases bundle everything required to run."}},{"@type":"Question","name":"Are administrator rights required?","acceptedAnswer":{"@type":"Answer","text":"No. Balmy installs for the current user without administrator prompts."}},{"@type":"Question","name":"How does portable mode store settings?","acceptedAnswer":{"@type":"Answer","text":"Keep the Balmy.portable marker file in the extracted folder. Profiles and logs stay inside the Data folder beside Balmy.exe, unless the folder is read-only, in which case Balmy writes to %LocalAppData%\\Balmy\\PortableFallback."}},{"@type":"Question","name":"Are profiles kept when updating Balmy?","acceptedAnswer":{"@type":"Answer","text":"Yes. Running a newer installer updates the files and keeps existing profiles intact."}},{"@type":"Question","name":"Does the screen return to normal after closing Balmy?","acceptedAnswer":{"@type":"Answer","text":"Yes. Balmy saves your initial color curves and restores them when you pause, toggle the profile hotkey off, or exit normally. If the main process closes unexpectedly, the background watchdog attempts to restore the saved gamma snapshot."}},{"@type":"Question","name":"How does Balmy differ from built-in Windows tools?","acceptedAnswer":{"@type":"Answer","text":"Windows Display Color Calibration creates a single static setup without hotkeys or saturation, and Windows Night Light only shifts color temperature. Balmy brings gamma, saturation, warmth, RGB channels, and global hotkeys into one tray utility."}},{"@type":"Question","name":"How do I completely uninstall Balmy?","acceptedAnswer":{"@type":"Answer","text":"Remove Balmy from Windows Installed Apps. Profiles in %LocalAppData%\\Balmy remain unless you delete that folder manually. For the portable edition, delete its folder along with Data inside it; if it ran from a read-only folder, also check %LocalAppData%\\Balmy\\PortableFallback."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Balmy","item":"https://shicatamo.github.io/Balmy/"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://shicatamo.github.io/Balmy/faq/"}]}</script>
 </head>
-<body>
+<body><div class="background bits-background" aria-hidden="true"><div class="bits-ghost"><canvas></canvas></div><div class="bits-letter"><canvas></canvas></div></div>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container nav-bar">
@@ -48,9 +49,7 @@
         </ul>
       </nav>
       <div class="nav-actions">
-        <div class="lang-switch" aria-label="Page language">
-          <span>EN</span><a href="../ru/faq/">RU</a>
-        </div>
+        <button class="nav-icon" type="button" data-page-theme aria-label="Light theme" title="Change theme" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><a class="nav-icon" data-page-language href="../ru/faq/" hreflang="ru" aria-label="Русский" title="Русский"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></a>
       </div>
     </div>
   </header>
@@ -144,11 +143,16 @@
         <a href="https://github.com/shicatamo/Balmy">GitHub</a>
         <a href="https://github.com/shicatamo/Balmy/releases/latest">Download</a>
         <a href="../ru/faq/">Русский</a>
+        <a href="../privacy-en.html">Privacy</a>
+        <a href="../THIRD-PARTY-NOTICES.txt">Licenses</a>
         <a href="https://boosty.to/boyareberg/donate">Boosty</a>
-        <a href="https://www.donationalerts.com/r/boyartech">DonationAlerts</a>
+        <a href="https://dalink.to/boyartech">DonationAlerts</a>
       </div>
     </div>
   </footer>
+  <script src="../assets/pages.js" defer></script>
   <script src="../assets/app.js" defer></script>
+  <script src="../assets/reactbits.js" defer></script>
+  <script src="../assets/fallback.js" defer></script>
 </body>
 </html>

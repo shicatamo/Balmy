@@ -1,0 +1,48 @@
+
+/* Balmy V6 shared design for documentation and download pages. */
+@property --brand-accent{syntax:'<color>';inherits:true;initial-value:#94d4f4}
+:root{--container:1440px}
+body{isolation:isolate;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;--brand-accent:#94d4f4;--accent:var(--brand-accent);--accent-strong:color-mix(in srgb,var(--accent) 78%,white);--accent-soft:color-mix(in srgb,var(--accent) 14%,transparent);--bg:#101820;--bg-elev:#17232dd4;--bg-soft:#ffffff0b;--text:#f4f6f8;--muted:#b3bac5;--border:#ffffff21;--on-accent:#142831;--warn-bg:#d5a5550b;--warn-border:#d5a55545;--shadow:0 12px 32px #0002;--radius:10px;color-scheme:dark;transition:--brand-accent 5s ease-in-out}
+body.light{--bg:#e2ebf3;--bg-elev:#f5f9fccf;--bg-soft:#29485f0c;--text:#172d40;--muted:#41586b;--border:#28465e2b;--accent:color-mix(in srgb,var(--brand-accent) 36%,#173a53);--accent-strong:#173a53;--on-accent:#fff;--warn-bg:#c58b1f0a;--warn-border:#91681746;--shadow:0 12px 32px #203b4f10;color-scheme:light}
+.background.bits-background{position:fixed;inset:0;height:100dvh;z-index:-1;background:var(--bg);pointer-events:none;overflow:hidden;isolation:isolate}
+.bits-ghost,.bits-letter{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bits-ghost canvas,.bits-letter canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none}
+.bits-ghost{z-index:1;opacity:1;mask-image:linear-gradient(90deg,transparent 0%,#0005 32%,#000 65%)}
+.bits-letter{z-index:0;opacity:.72;mix-blend-mode:screen;mask-image:linear-gradient(90deg,#0004 0%,#0006 36%,#000 72%)}
+.light .bits-ghost{opacity:.95;mask-image:linear-gradient(90deg,transparent,#0007 32%,#000 65%)}
+.light .bits-letter{opacity:.48;mix-blend-mode:normal}
+.container{width:100%;padding-inline:clamp(20px,5.5vw,110px)}
+.site-header{position:relative;background:transparent;backdrop-filter:none;border:0}
+.nav-bar{min-height:80px;padding-block:12px;border-bottom:1px solid var(--border);gap:10px 24px}
+.brand{font-size:27px;font-weight:650;letter-spacing:-.7px;line-height:1.15;flex:none}
+.brand img{width:35px;height:35px;object-fit:contain}
+.nav-links{gap:4px}.nav-links a{font-size:13px;font-weight:500;position:relative;padding:11px 12px;border-radius:6px}
+.nav-links a[aria-current=page]{background:none;color:var(--text)}
+.nav-links a[aria-current=page]::after{content:'';position:absolute;bottom:4px;left:40%;right:40%;height:2px;background:var(--accent);border-radius:2px}
+.nav-links a:hover{background:var(--bg-soft)}
+.nav-actions{gap:5px}.nav-icon{border:0;background:transparent;color:var(--muted);height:36px;width:36px;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:6px;padding:0;cursor:pointer}
+.nav-icon:hover{background:var(--bg-soft);color:var(--text);text-decoration:none}.nav-icon svg{width:19px;height:19px;display:block;stroke-width:1.7}
+.breadcrumbs{margin-top:24px;font-size:12px}main{flex:1}
+main>.container{padding-top:30px;padding-bottom:24px}
+h1{font-size:clamp(36px,4.7vw,70px);font-weight:620;letter-spacing:-.045em;line-height:1.07;margin-bottom:20px;max-width:980px}
+h2{font-size:clamp(19px,2vw,27px);letter-spacing:-.025em;font-weight:620}h3{font-weight:620}
+.lead{font-size:clamp(15px,1.4vw,18px);line-height:1.6;max-width:760px;margin-bottom:30px}
+.card,.faq-item,.table-wrap,.hero-card{background:var(--bg-elev)!important;border-color:var(--border)!important;border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:clamp(16px,2vw,25px)}.card p,.card li{color:var(--muted)}.card p:last-child{margin-bottom:0}
+.card ul{padding-left:20px}.card li+li{margin-top:5px}.grid-2,.grid-3{gap:14px}
+.btn{border-radius:7px;min-height:45px;padding:10px 16px;font-size:14px}.btn-primary{background:var(--accent);color:var(--on-accent)}.btn-secondary{background:var(--bg-soft);border-color:var(--border)}
+.callout,.note-box{border-radius:8px;font-size:13px;padding:15px 18px}
+details.faq-item{padding:16px 18px}details.faq-item summary{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}details.faq-item summary::after{flex:none}
+details.faq-item p{line-height:1.65}code{overflow-wrap:anywhere;white-space:normal}
+.site-footer{font-size:12px;padding:22px 0 25px;margin-top:30px;border:0}.footer-grid{border-top:1px solid var(--border);padding-top:18px}
+.download-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.download-card{display:flex;flex-direction:column;min-width:0;gap:11px;padding:22px;border:1px solid var(--border);border-radius:10px;background:var(--bg-elev);box-shadow:var(--shadow)}
+.download-card header{display:flex;align-items:center;gap:11px}.package-icon{width:36px;height:36px;border-radius:7px;background:var(--accent-soft);display:grid;place-items:center;color:var(--accent);flex:none}.package-icon svg{width:20px;height:20px;display:block}
+.download-card h2{font-size:19px;letter-spacing:-.02em;margin:0}.download-card .package-meta{font-size:12px;color:var(--muted);margin:2px 0 0;min-height:0}
+.download-card p{color:var(--muted);font-size:14px;line-height:1.5;margin:0;min-height:42px}
+.download-card .btn{align-self:flex-start;margin-top:auto}.download-card .btn svg{width:17px;height:17px;flex:none}
+.download-card .filename{font:12px/1.5 ui-monospace,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+.download-card details{font-size:12px;color:var(--muted)}.download-card details summary{cursor:pointer}.download-card details code{display:block;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:980px){.nav-bar{min-height:68px;gap:8px 12px}.nav-links a{padding:8px 9px}.brand{font-size:24px}.brand img{width:30px;height:30px}}
+@media(max-width:760px){.nav-bar{padding-block:12px}.site-nav{order:3;flex:1 0 100%;justify-content:flex-start}.nav-links{justify-content:flex-start;gap:1px}.nav-links a{padding:8px 9px}.nav-actions{margin-left:auto}.download-grid{grid-template-columns:1fr}.download-card p{min-height:0}.breadcrumbs{margin-top:18px}main>.container{padding-top:22px}.site-footer{margin-top:12px}.footer-links{gap:9px 14px}.footer-grid{gap:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
