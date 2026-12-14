@@ -374,3 +374,74 @@ html[lang="ru"]{--demo-shot:url("preview-compact-ru-dark.webp")}
 html[lang="en"][data-demo-material="light"]{--demo-shot:url("preview-compact-en-light.webp")}
 html[lang="ru"][data-demo-material="light"]{--demo-shot:url("preview-compact-ru-light.webp")}
 }
+
+/* Touch layout: keep all desktop geometry unchanged. */
+@media(max-width:580px){
+ .shell{padding-inline:max(15px,env(safe-area-inset-left)) max(15px,env(safe-area-inset-right))}
+ .navright .textbtn,#lang{width:44px;min-width:44px;height:44px;min-height:44px}
+ .navlinks button,.navdl,.previewbar .seg button{min-height:44px}
+ .navlinks{gap:2px;flex-wrap:wrap}
+ .navlinks button{padding-inline:9px}
+ .nav{grid-template-rows:minmax(55px,auto) auto}
+ .actions .primary,.actions .secondary{min-height:46px;font-size:13px}
+ .previewbar .seg{max-width:100%}
+ .previewbar .seg button{padding-inline:10px}
+ .previewnote{font-size:12px;line-height:1.5}
+ #viewhint{min-height:44px}
+ #app .appside{max-height:none;overflow:visible;grid-template-columns:minmax(0,1fr);gap:7px;padding:9px}
+ #app .appnav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #app .appnav button{min-height:44px;font-size:13px}
+ #app .profilehead{padding-top:2px;font-size:12px}
+ #app .profilehead .tiny{width:44px;height:44px}
+ #app .profilelist{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;gap:6px;max-width:100%;padding-bottom:4px;scrollbar-width:thin}
+ #app .profileentry{flex:0 0 auto;min-width:132px;max-width:200px;min-height:44px}
+ #app .profileentry .profilebtn{min-height:44px;font-size:12px;flex:1;min-width:0}
+ #app .profileentry .profilekey{min-width:36px;min-height:44px}
+ #app .windowtop{height:44px;gap:3px}
+ #app .windowtop button{width:40px;height:44px}
+ #app .appdesc strong,#app .rgbhead strong{font-size:12px}
+ #app .sliderrow,#app .rgbrows .sliderrow{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 32px 38px;min-height:49px;gap:4px}
+ #app .displayrow{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.7fr) 34px}
+ #app .range,.democontrol .range{height:44px;touch-action:pan-y}
+ #app .tiny{min-height:36px}
+ #app .sliderrow .tiny{width:38px;height:44px}
+ #app .range::-webkit-slider-thumb,.democontrol .range::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9px}
+ #app .range::-moz-range-thumb,.democontrol .range::-moz-range-thumb{width:16px;height:16px}
+ #app .settingrow select,#app .displayrow select{min-height:36px;font-size:16px;min-width:0}
+ #app .settingrow select{width:auto;max-width:46%}
+ #app .settingrow .switch{min-width:44px;height:26px}
+ #app .settingrow .switch:after{width:18px;height:18px;top:3px;left:3px}
+ #app .settingrow .switch[aria-pressed=true]:after{transform:translateX(18px)}
+ #app .appfooter{flex-wrap:wrap}
+ #app .appfooter .statusblock{min-width:0;flex:1 1 130px;overflow-wrap:anywhere}
+ #app .appfooter #pause{height:44px;min-height:44px}
+ .choices button,.comparetools .comparemode button{min-height:44px;font-size:12px}
+ .comparetools{--tool-h:50px}
+ .comparetools .edittools .imageedit button,.comparetools #zoomValue{min-height:44px}
+ .comparetools .edittools{width:100%;flex-wrap:wrap}
+ .comparetools .edittools .imageedit{height:auto;flex-wrap:wrap;max-width:100%}
+ .democtrl{gap:10px}
+ .modal,.liveDialog{max-width:calc(100% - 16px);max-height:calc(100svh - 16px);max-height:calc(100dvh - 16px);overscroll-behavior:contain}
+ .modal .close{min-width:44px;min-height:44px;flex:none}
+ .modal .seg button,.modalactions button{min-height:44px}
+ .modal input[type=text],.modal select{font-size:16px;max-width:100%}
+ .modal .package{min-height:56px;overflow-wrap:anywhere}
+ .modal .package>div{min-width:0}
+}
+@media(max-width:350px){
+ #app .sliderrow,#app .rgbrows .sliderrow{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 30px 34px}
+ #app .sliderrow .tiny{width:34px}
+ .previewbar .seg button{padding-inline:7px}
+ .navlinks button{padding-inline:6px}
+ .copy h1{font-size:clamp(36px,10.8vw,43px)}
+}
+@media(max-width:1050px) and (pointer:coarse){
+ .photo .compare-range{touch-action:pan-y}
+ .photo.panmode .compare-range{touch-action:none}
+ .modal .close{min-width:44px;min-height:44px}
+ .modal{overscroll-behavior:contain}
+ button,input,select,a{-webkit-tap-highlight-color:transparent}
+}
+@media(max-width:1050px) and (orientation:landscape) and (pointer:coarse){
+ .liveDialog{max-height:calc(100dvh - 16px);overflow:auto}
+}
