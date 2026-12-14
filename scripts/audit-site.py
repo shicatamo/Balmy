@@ -48,8 +48,11 @@ with sync_playwright() as pw:
             row={"path":path or "/","viewport":width,"theme":theme}
             try:
                 response=page.goto(base+path,wait_until="load",timeout=30000)
+                if page.locator(".bits-ghost canvas").count():
+                    page.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+                    page.locator(".bits-letter canvas[data-renderer]").wait_for(state="attached",timeout=12000)
                 page.wait_for_timeout(250)
-                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
+                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
                 row["status"]=response.status if response else None
                 if path in ("","ru/","download/","ru/download/"):
                     page.screenshot(path=str(out/("page-"+(path.replace("/","-") or "en-home")+str(width)+".png")),full_page=True,timeout=15000)
@@ -103,3 +106,11 @@ for kind, rows in report.items():
     for row in rows:
         print(kind, json.dumps(row,ensure_ascii=False))
 print("AUDIT: "+json.dumps({"live_ok":sum(x.get("status")==200 for x in report["live_http"]),"live_total":len(report["live_http"]),"downloads_ok":sum(x.get("status")==200 for x in report["downloads"]),"browser_pages":len(report["browser"]),"page_errors":sum(bool(x.get("pageErrors") or x.get("error")) for x in report["browser"]),"overflow_pages":sum(x.get("overflow",0)>1 for x in report["browser"]),"csp_missing":sum(not x.get("csp") for x in report["browser"]),"interactions_pass":sum(x["pass"] for x in report["interactions"]),"interactions_total":len(report["interactions"])}))
+
+# Do not report a green audit if the browser smoke checks actually fail.
+bad_pages=[r for r in report["browser"] if r.get("status")!=200 or r.get("error") or r.get("pageErrors") or r.get("requestFailures") or r.get("brokenImages") or r.get("cspViolations") or r.get("overflow",0)>1 or not r.get("csp")]
+bad_interactions=[r for r in report["interactions"] if not r["pass"]]
+bad_http=[r for r in report["live_http"]+report["downloads"] if r.get("status")!=200]
+if bad_pages or bad_interactions or bad_http:
+    print("FAILED CHECKS: "+json.dumps({"pages":bad_pages,"interactions":bad_interactions,"http":bad_http},ensure_ascii=False))
+    sys.exit(1)

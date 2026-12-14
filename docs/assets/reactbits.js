@@ -1,7 +1,8 @@
 
 (()=>{
-const MAX_RENDER_DIM = 3840;
-const BLOOM_LEVELS = 5;
+const mobileQuality = document.documentElement.dataset.backgroundQuality === 'mobile';
+const MAX_RENDER_DIM = mobileQuality ? 1400 : 2560;
+const BLOOM_LEVELS = mobileQuality ? 3 : 5;
 const INTRO_SECONDS = 2.6;
 const CAMERA = 7.5;
 const FOV = 0.56;
@@ -760,7 +761,7 @@ const GhostFibers = ({
       const s = settingsRef.current;
       const width = Math.max(1, container.clientWidth);
       const height = Math.max(1, container.clientHeight);
-      const baseDpr = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      const baseDpr = Math.min(s.dpr || window.devicePixelRatio || 1, document.documentElement.dataset.backgroundQuality === 'mobile' ? 1 : 1.5);
       const longest = Math.max(width, height) * baseDpr;
       const ratio = longest > MAX_RENDER_DIM ? (baseDpr * MAX_RENDER_DIM) / longest : baseDpr;
       const pixelWidth = Math.max(1, Math.round(width * ratio));
@@ -804,7 +805,7 @@ const GhostFibers = ({
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE);
 
-      const dotsPerFiber = Math.round(260 * s.density);
+      const dotsPerFiber = Math.round((mobileQuality ? 180 : 260) * s.density);
       const blurCap = 22 * clamp(Math.sqrt(56000 / (s.threads * dotsPerFiber * s.layers)), 0.45, 1);
       const area = Math.max(0.8 * s.thickness, 0.45) ** 2 / 0.64;
       const load = Math.pow((s.threads / 72) * s.density * area, -0.75);
@@ -935,11 +936,11 @@ const GhostFibers = ({
 
     const frame = now => {
       raf = 0;
-      if(last && now-last<30){raf=requestAnimationFrame(frame);return;}
+      if(last && now-last<(document.documentElement.dataset.backgroundQuality === 'mobile' ? 45 : 30)){raf=requestAnimationFrame(frame);return;}
       if (!alive || !visible || document.hidden) return;
       const s = settingsRef.current;
       const elapsed = last ? (now - last) / 1000 : 1 / 60;
-      const dt = Math.min(0.05, elapsed);
+      const dt = Math.min(0.1, elapsed);
       last = now;
       const moving = !s.paused && !reduce;
       if (moving) {
@@ -1078,7 +1079,7 @@ settings.lightMode=light;settings.glowColor=light?'#417a9c':'#88dfff';settings.s
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',sync);sync();
 };
 
-GhostFibers({glowColor:'#88dfff',layers:3,twist:1.5,threads:110,fiberStyle:'dots',depthOfField:1.7,hoverEffect:'focus',intro:true,mouseInteraction:false,pulseOnClick:false,lineColor:'#ffffff',secondaryColor:'#72b0ff',gradient:'across',waves:1.35,volume:.6,spread:.7,scale:1.15,rotation:1,perspective:.68,density:1.2,thickness:.9,tips:1,speed:.42,flow:.1,rollSpeed:.3,focusDepth:-.35,particles:1.6,sparkle:.7,glow:.55,brightness:.65,vignette:0,mouseStrength:.1});
+GhostFibers({glowColor:'#88dfff',layers:3,twist:1.5,threads:mobileQuality?80:110,fiberStyle:'dots',depthOfField:1.7,hoverEffect:'focus',intro:true,mouseInteraction:false,pulseOnClick:false,lineColor:'#ffffff',secondaryColor:'#72b0ff',gradient:'across',waves:1.35,volume:.6,spread:.7,scale:1.15,rotation:1,perspective:.68,density:1.2,thickness:.9,tips:1,speed:.42,flow:.1,rollSpeed:.3,focusDepth:-.35,particles:1.6,sparkle:.7,glow:.55,brightness:.65,vignette:0,mouseStrength:.1});
 })();
 (()=>{
 const DEFAULT_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789';
@@ -1844,14 +1845,14 @@ const LetterGlitch = ({
 
     const frame = now => {
       raf = 0;
-      if(last && now-last<30){raf=requestAnimationFrame(frame);return;}
+      if(last && now-last<(document.documentElement.dataset.backgroundQuality === 'mobile' ? 45 : 30)){raf=requestAnimationFrame(frame);return;}
       if (resizePending) {
         resizePending = false;
         applyResize();
       }
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
-      const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
+      const dt = last ? clamp((now - last) / 1000, 0.0005, 0.1) : 1 / 60;
       last = now;
       if (!reduce && s.speed > 0) clock += dt;
       if (!reduce) time += dt * s.speed;
@@ -1940,7 +1941,7 @@ const LetterGlitch = ({
       const s = settingsRef.current;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
-      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, document.documentElement.dataset.backgroundQuality === 'mobile' ? 1 : 1.5);
       canvas.width = Math.max(1, Math.round(view.width * view.ratio));
       canvas.height = Math.max(1, Math.round(view.height * view.ratio));
       syncType();
