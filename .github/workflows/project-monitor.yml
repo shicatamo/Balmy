@@ -25,10 +25,12 @@ jobs:
       - name: Fetch public project data
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
+          set -o pipefail
           gh api "repos/$GITHUB_REPOSITORY" > "$RUNNER_TEMP/repo.json"
           gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq 'add' > "$RUNNER_TEMP/releases.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq 'add' > "$RUNNER_TEMP/releases.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&per_page=100" > "$RUNNER_TEMP/runs.json"
       - name: Check public website and collect statistics
         env:
