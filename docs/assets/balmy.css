@@ -312,3 +312,12 @@ body.light{--accent:color-mix(in srgb,var(--brand-accent) 36%,#173a53)}
 .download-note p{font-size:11px;line-height:1.5;margin:9px 0}.hashes{font-size:11px}.hashes dt{font-weight:600;margin-top:8px}.hashes dd{margin:4px 0;color:var(--muted);overflow-wrap:anywhere;user-select:all}.hashes code{font-size:10px}
 #privacyDialog .secondary{min-height:40px;margin-top:12px;padding:9px 14px}
 @media(max-width:580px){.navright .textbtn,#lang{width:34px;min-width:34px;height:36px;min-height:36px}.profileentry .profilecheck{display:none}.profileentry{min-height:34px}#app .appfooter #pause{padding-inline:7px}.download-note .hashes code{font-size:10px}}
+
+/* Compatibility material: preserve live-background acrylic on software renderers
+   without the large blur/saturation passes. Hardware WebGL keeps the original V6. */
+html[data-background-quality="software"] #app:not(.flat){
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+html[data-background-quality="software"] :is(.modal,.v6modal,.liveDialog,#profileMenu){
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}

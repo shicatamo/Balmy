@@ -18,7 +18,7 @@ if(!gc&&!lc&&!fiberWorker)return;
 const software=document.documentElement.dataset.backgroundQuality==='software';
 const narrow=matchMedia('(max-width:760px)').matches;
 const compact=narrow||software;
-const frameInterval=software&&!narrow?83:compact?55:33;
+const frameInterval=software?83:compact?55:33;
 const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789', reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let w=0,h=0,t=0,last=0,raf=0,grid=[],glyphTick=-1,cols=0,rows=0,nextWord=2000,nextBurst=0;
 const allowed=()=>!document.hidden&&!reduced.matches&&!document.body.classList.contains('no-motion');
