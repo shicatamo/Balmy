@@ -78,6 +78,12 @@ with sync_playwright() as pw:
                 page.locator('[data-page="profiles"]').click(force=True)
                 assert page.locator("#profilepage").is_visible()
             check("Profiles and settings navigation",settings)
+            def shortcut_labels():
+                for button in page.locator("#profilelist button.profilekey").all():
+                    text=button.inner_text().strip()
+                    label=button.get_attribute("aria-label") or ""
+                    assert label and (not text or text in label), "Shortcut visible text missing from accessible name"
+            check("Profile shortcut accessible labels",shortcut_labels)
             def compare():
                 page.locator('[data-view="compare"]').click()
                 assert page.locator("#compareview").is_visible()
