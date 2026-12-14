@@ -1,5 +1,5 @@
 """Touch and responsive regression checks in Chromium and WebKit emulation."""
-import base64, json, os
+import json, os, struct, zlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -9,7 +9,9 @@ out.mkdir(exist_ok=True)
 report=[]
 sizes=[(320,568),(360,800),(390,844),(430,932),(768,1024),(844,390)]
 routes=["","download/","features/","guides/","faq/"]
-png=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=")
+def chunk(kind,data):
+    return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",64,64,8,2,0,0,0))+chunk(b"IDAT",zlib.compress((b"\x00"+b"\x44\x88\xcc"*64)*64))+chunk(b"IEND",b"")
 def geometry(page):
     return page.evaluate("""()=>({width:innerWidth,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),broken:[...document.images].filter(i=>i.hasAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src)})""")
 def assert_layout(page):
@@ -29,9 +31,11 @@ def run_demo(page,engine,width):
     assert_layout(page)
     page.locator('[data-page="profiles"]').tap()
     page.locator("#profilepage").wait_for(state="visible")
+    was_visible=page.locator("#rgbrows").is_visible()
     page.locator("#rgbtoggle").tap()
-    assert page.locator("#rgbrows").is_visible()
+    assert page.locator("#rgbrows").is_visible()!=was_visible
     page.locator("#rgbtoggle").tap()
+    assert page.locator("#rgbrows").is_visible()==was_visible
     page.locator('[data-view="compare"]').tap()
     page.locator("#compareview").wait_for(state="visible")
     page.wait_for_function("()=>document.querySelector('#original').complete&&document.querySelector('#original').naturalWidth>0")
@@ -52,6 +56,15 @@ def run_demo(page,engine,width):
         session.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
         page.wait_for_function("()=>Number(document.querySelector('#split').value)<40")
         session.detach()
+    page.locator("#file").set_input_files({"name":"touch.png","mimeType":"image/png","buffer":png})
+    page.locator("#imageedit").wait_for(state="visible")
+    page.wait_for_function("()=>document.querySelector('#original').complete&&document.querySelector('#original').naturalWidth===64")
+    page.locator("#panMode").tap()
+    assert page.locator("#panMode").get_attribute("aria-pressed")=="true"
+    page.locator("#fitImage").tap()
+    page.locator("#resetImage").tap()
+    assert page.locator("#panMode").get_attribute("aria-pressed")=="false"
+    assert_layout(page)
     page.locator("#theme").tap()
     page.locator("#siteTheme").select_option("light")
     assert page.locator("body").evaluate("(e)=>e.classList.contains('light')")

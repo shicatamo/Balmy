@@ -440,8 +440,11 @@ html[lang="ru"][data-demo-material="light"]{--demo-shot:url("preview-compact-ru-
  .photo.panmode .compare-range{touch-action:none}
  .modal .close{min-width:44px;min-height:44px}
  .modal{overscroll-behavior:contain}
- button,input,select,a{-webkit-tap-highlight-color:transparent}
 }
 @media(max-width:1050px) and (orientation:landscape) and (pointer:coarse){
  .liveDialog{max-height:calc(100dvh - 16px);overflow:auto}
 }
+
+/* Direct split must not queue CSS interpolation on top of touch input. */
+html[data-background-quality="software"] .photo :is(.after-layer,.divider){transition:none!important}
+@media(pointer:coarse){.photo :is(.after-layer,.divider){transition:none!important}}
