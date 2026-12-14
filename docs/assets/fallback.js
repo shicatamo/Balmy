@@ -1,7 +1,20 @@
 (()=>{
 // Only a compatibility renderer of the same two effects when WebGL2 is unavailable.
-function fallback(selector){let c=document.querySelector(selector);if(c.dataset.renderer==='webgl2')return [c,null];const replacement=c.cloneNode(false);c.replaceWith(replacement);replacement.dataset.renderer='canvas2d';return [replacement,replacement.getContext('2d')];}
-const [g,gc]=fallback('.bits-ghost canvas'),[l,lc]=fallback('.bits-letter canvas');if(!gc&&!lc)return;
+const scriptBase=document.currentScript.src;
+function fallback(selector,offscreen=false){
+ const original=document.querySelector(selector);
+ if(original.dataset.renderer==='webgl2')return [original,null,null];
+ let c=original.cloneNode(false);original.replaceWith(c);c.dataset.renderer='canvas2d';
+ if(offscreen&&typeof Worker==='function'&&typeof c.transferControlToOffscreen==='function'){
+   let worker=null;
+   try{worker=new Worker(new URL('fiber-worker.js',scriptBase));const surface=c.transferControlToOffscreen();worker.postMessage({type:'init',surface},[surface]);return [c,null,worker];}
+   catch{worker?.terminate();const replacement=c.cloneNode(false);c.replaceWith(replacement);c=replacement;}
+ }
+ return [c,c.getContext('2d'),null];
+}
+let [g,gc,fiberWorker]=fallback('.bits-ghost canvas',true);
+const [l,lc]=fallback('.bits-letter canvas');
+if(!gc&&!lc&&!fiberWorker)return;
 const software=document.documentElement.dataset.backgroundQuality==='software';
 const narrow=matchMedia('(max-width:760px)').matches;
 const compact=narrow||software;
@@ -9,7 +22,15 @@ const frameInterval=software&&!narrow?83:compact?55:33;
 const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789', reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let w=0,h=0,t=0,last=0,raf=0,grid=[],glyphTick=-1,cols=0,rows=0,nextWord=2000,nextBurst=0;
 const allowed=()=>!document.hidden&&!reduced.matches&&!document.body.classList.contains('no-motion');
-function size(){const r=g.parentElement.getBoundingClientRect();const nw=Math.max(1,Math.round(r.width)),nh=Math.max(1,Math.round(r.height));if(nw===w&&nh===h)return;w=nw;h=nh;for(const c of [gc,lc])if(c){const d=Math.min(devicePixelRatio||1,compact?1:1.5,(software&&!narrow&&c===gc?960:compact?1280:2560)/Math.max(w,h));c.canvas.width=Math.round(w*d);c.canvas.height=Math.round(h*d);c.setTransform(d,0,0,d,0,0)}grid=[];cols=Math.ceil(w/14);rows=Math.ceil(h/18);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)grid.push({x:8+c*14,y:10+r*18,ch:chars[Math.random()*chars.length|0],start:0,end:0,color:0,word:null});glyphTick=-1;draw();wake()}
+let fiberWidth=1,fiberHeight=1;
+function size(){
+ const r=g.parentElement.getBoundingClientRect();const nw=Math.max(1,Math.round(r.width)),nh=Math.max(1,Math.round(r.height));
+ if(nw===w&&nh===h)return;w=nw;h=nh;
+ const fd=Math.min(devicePixelRatio||1,compact?1:1.5,(software&&!narrow?960:compact?1280:2560)/Math.max(w,h));
+ fiberWidth=Math.max(1,Math.round(w*fd));fiberHeight=Math.max(1,Math.round(h*fd));
+ if(gc){gc.canvas.width=fiberWidth;gc.canvas.height=fiberHeight;gc.setTransform(fd,0,0,fd,0,0);}
+ if(lc){const d=Math.min(devicePixelRatio||1,compact?1:1.5,(compact?1280:2560)/Math.max(w,h));lc.canvas.width=Math.max(1,Math.round(w*d));lc.canvas.height=Math.max(1,Math.round(h*d));lc.setTransform(d,0,0,d,0,0);}
+ grid=[];cols=Math.ceil(w/14);rows=Math.ceil(h/18);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)grid.push({x:8+c*14,y:10+r*18,ch:chars[Math.random()*chars.length|0],start:0,end:0,color:0,word:null});glyphTick=-1;draw();wake()}
 let fiberFrame=null,stampCache=new Map(),sampleX=null;
 function makeStamp(radius,fx,fy){const pixels=[],extent=Math.ceil(radius+1);for(let y=-extent;y<=extent;y++)for(let x=-extent;x<=extent;x++){const coverage=Math.max(0,Math.min(1,radius+.5-Math.hypot(x+.5-fx,y+.5-fy)));if(coverage>0)pixels.push(x,y,coverage)}return pixels;}
 function drawFibers(light){
@@ -24,46 +45,41 @@ function drawFibers(light){
  }
  gc.putImageData(fiberFrame,0,0);
 }
-// One in-flight frame and one replaceable pending frame; never queue old animation frames.
-let fiberWorker=null,fiberBusy=false,fiberQueued=null,fiberActive=null,fiberSerial=0,fiberTimer=0;
+// Transfer the canvas once. Do not copy full-size bitmaps to the UI thread.
+let fiberBusy=false,fiberQueued=null,fiberSerial=0,fiberTimer=0;
 function localFiber(light){
- drawFibers(light);gc.canvas.dataset.fiberReady='true';gc.canvas.dataset.fiberThread='main';
+ drawFibers(light);g.dataset.fiberReady='true';g.dataset.fiberThread='main';
 }
 function failFiber(){
- clearTimeout(fiberTimer);fiberWorker?.terminate();fiberWorker=null;fiberBusy=false;fiberQueued=null;fiberActive=null;
+ clearTimeout(fiberTimer);fiberWorker?.terminate();fiberWorker=null;fiberBusy=false;fiberQueued=null;
+ if(!gc){
+  const replacement=g.cloneNode(false);g.replaceWith(replacement);g=replacement;
+  g.width=fiberWidth;g.height=fiberHeight;gc=g.getContext('2d');
+ }
  if(gc&&w&&h)localFiber(document.body.classList.contains('light'));
 }
 function dispatchFiber(){
- if(!fiberWorker||fiberBusy||!fiberQueued)return;
- fiberBusy=true;fiberActive=fiberQueued;fiberQueued=null;
- try{fiberWorker.postMessage(fiberActive);fiberTimer=setTimeout(failFiber,5000);}catch{failFiber();}
+ if(!fiberWorker||fiberBusy||!fiberQueued||document.hidden)return;
+ fiberBusy=true;const frame=fiberQueued;fiberQueued=null;
+ try{fiberWorker.postMessage(frame);fiberTimer=setTimeout(failFiber,5000);}catch{failFiber();}
 }
-if(gc&&typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
- try{
-  fiberWorker=new Worker(new URL('fiber-worker.js',document.currentScript.src));
-  fiberWorker.onerror=e=>{e.preventDefault();failFiber();};
-  fiberWorker.onmessage=({data:m})=>{
-   clearTimeout(fiberTimer);fiberBusy=false;
-   const active=fiberActive;fiberActive=null;
-   if(m.error||!m.bitmap){failFiber();return;}
-   const b=m.bitmap;
-   try{
-    if(active&&m.id===active.id&&b.width===gc.canvas.width&&b.height===gc.canvas.height&&active.light===document.body.classList.contains('light')&&!document.hidden){
-      gc.save();try{gc.setTransform(1,0,0,1,0,0);gc.clearRect(0,0,b.width,b.height);gc.drawImage(b,0,0);}finally{gc.restore();}
-      gc.canvas.dataset.fiberReady='true';gc.canvas.dataset.fiberThread='worker';
-    }
-   }catch{failFiber();}finally{b.close();}
-   dispatchFiber();
-  };
- }catch{fiberWorker=null;}
+if(fiberWorker){
+ fiberWorker.onerror=e=>{e.preventDefault();failFiber();};
+ fiberWorker.onmessage=({data:m})=>{
+  clearTimeout(fiberTimer);fiberBusy=false;
+  if(m.error){failFiber();return;}
+  g.dataset.fiberReady='true';g.dataset.fiberThread='worker';
+  g.dataset.fiberFrame=String(m.id);g.dataset.fiberSignature=String(m.signature);g.dataset.fiberVisible=String(m.visible);
+  dispatchFiber();
+ };
 }
 function requestFiber(light){
- if(!fiberWorker){localFiber(light);return;}
+ if(!fiberWorker){if(gc)localFiber(light);return;}
  if(document.hidden)return;
- fiberQueued={id:++fiberSerial,pw:gc.canvas.width,ph:gc.canvas.height,w,t,light};
+ fiberQueued={type:'frame',id:++fiberSerial,pw:fiberWidth,ph:fiberHeight,w,t,light};
  dispatchFiber();
 }
-function draw(){const light=document.body.classList.contains('light');if(gc){requestFiber(light)}
+function draw(){const light=document.body.classList.contains('light');if(gc||fiberWorker){requestFiber(light)}
 if(lc){
 const randomGlyph=()=>chars[Math.random()*chars.length|0];
 if(allowed() && t>=nextBurst && cols>7 && rows>4){

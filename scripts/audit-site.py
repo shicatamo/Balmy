@@ -115,10 +115,10 @@ with sync_playwright() as pw:
             canvas=motion_page.locator(".bits-ghost canvas[data-fiber-ready=true]")
             canvas.wait_for(state="attached",timeout=12000)
             assert canvas.get_attribute("data-fiber-thread")=="worker","Expected worker renderer in Chromium"
-            assert canvas.evaluate("(c)=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<a.length;i+=4)if(a[i])return true;return false}"),"Empty fiber frame"
-            first=canvas.evaluate("(c)=>c.toDataURL()")
+            assert canvas.get_attribute("data-fiber-visible")=="true","Empty fiber frame"
+            first=canvas.get_attribute("data-fiber-signature")
             motion_page.wait_for_timeout(900)
-            assert canvas.evaluate("(c)=>c.toDataURL()")!=first,"Fiber animation did not advance"
+            assert canvas.get_attribute("data-fiber-signature")!=first,"Fiber animation did not advance"
         assert not motion_errors,motion_errors
     check("Animated background and worker frame",animated_fibers)
     animated.close()

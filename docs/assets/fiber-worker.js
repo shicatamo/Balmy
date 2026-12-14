@@ -1,7 +1,6 @@
 'use strict';
 // Same Canvas 2D fiber rasterizer, executed outside the UI thread.
-const surface=new OffscreenCanvas(1,1);
-const gc=surface.getContext('2d');
+let surface=null,gc=null;
 let w=1,t=0;
 let fiberFrame=null,stampCache=new Map(),sampleX=null;
 function makeStamp(radius,fx,fy){const pixels=[],extent=Math.ceil(radius+1);for(let y=-extent;y<=extent;y++)for(let x=-extent;x<=extent;x++){const coverage=Math.max(0,Math.min(1,radius+.5-Math.hypot(x+.5-fx,y+.5-fy)));if(coverage>0)pixels.push(x,y,coverage)}return pixels;}
@@ -19,10 +18,15 @@ function drawFibers(light){
 }
 
 self.onmessage=({data:m})=>{
-  try{
-    if(surface.width!==m.pw||surface.height!==m.ph){surface.width=m.pw;surface.height=m.ph;}
-    w=m.w;t=m.t;drawFibers(m.light);
-    const bitmap=surface.transferToImageBitmap();
-    self.postMessage({id:m.id,bitmap},[bitmap]);
-  }catch(error){self.postMessage({error:String(error)});}
+ try{
+  if(m.type==='init'){surface=m.surface;gc=surface.getContext('2d');if(!gc)throw Error('Canvas 2D unavailable');return;}
+  if(!surface||!gc)throw Error('Canvas not initialized');
+  if(surface.width!==m.pw||surface.height!==m.ph){surface.width=m.pw;surface.height=m.ph;}
+  w=m.w;t=m.t;drawFibers(m.light);
+  // Report lightweight evidence of a rendered and changing image, without reading pixels on the main thread.
+  const data=fiberFrame.data;
+  let signature=2166136261,visible=false;
+  for(let i=3;i<data.length;i+=4){const alpha=data[i];if(alpha){visible=true;signature=Math.imul(signature^i^alpha,16777619)>>>0;}}
+  self.postMessage({id:m.id,signature,visible});
+ }catch(error){self.postMessage({error:String(error)});}
 };
