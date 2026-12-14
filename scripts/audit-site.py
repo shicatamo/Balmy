@@ -106,6 +106,24 @@ with sync_playwright() as pw:
                 assert page.locator("html").get_attribute("lang")=="ru"
             check("Manual language switch",language)
         context.close()
+    # Exercise the actual software-rendering path with motion enabled, in both languages.
+    adaptive=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="no-preference")
+    ap=adaptive.new_page()
+    def adaptive_material():
+        for path in ("","ru/"):
+            ap.goto(base+path,wait_until="load")
+            ap.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+            quality=ap.locator("html").get_attribute("data-background-quality")
+            if quality=="software":
+                assert ap.locator("#app").evaluate("(e)=>getComputedStyle(e).backdropFilter")== "none"
+                assert ap.locator("#app").evaluate("(e)=>getComputedStyle(e).animationName")== "none"
+            assert not ap.locator("body").evaluate("(e)=>e.classList.contains('no-motion')")
+            ap.locator("[data-download]").first.click()
+            assert ap.locator("#downloadDialog").is_visible()
+            ap.keyboard.press("Escape")
+            ap.locator("#downloadDialog").wait_for(state="hidden")
+    check("Adaptive material with motion enabled in both languages",adaptive_material)
+    adaptive.close()
     # Both canonical language URLs must remain stable even with a Russian browser locale.
     localized=browser.new_context(locale="ru-RU",reduced_motion="reduce")
     lp=localized.new_page()
