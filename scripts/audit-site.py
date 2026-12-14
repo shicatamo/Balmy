@@ -141,8 +141,15 @@ with sync_playwright() as pw:
         letter.wait_for(state="attached",timeout=12000)
         assert ghost.is_visible() and letter.is_visible()
         if ghost.get_attribute("data-renderer")=="canvas2d":
-            before=ghost.evaluate("(c)=>c.toDataURL()")
-            ap.wait_for_function("(old)=>document.querySelector('.bits-ghost canvas').toDataURL()!==old",arg=before,timeout=5000)
+            ghost.wait_for(state="visible")
+            ap.wait_for_function("()=>document.querySelector('.bits-ghost canvas').dataset.fiberReady==='true'",timeout=12000)
+            if ghost.get_attribute("data-fiber-thread")=="worker":
+                before=ghost.get_attribute("data-fiber-signature")
+                assert ghost.get_attribute("data-fiber-visible")=="true"
+                ap.wait_for_function("(old)=>document.querySelector('.bits-ghost canvas').dataset.fiberSignature!==old",arg=before,timeout=5000)
+            else:
+                before=ghost.evaluate("(c)=>c.toDataURL()")
+                ap.wait_for_function("(old)=>document.querySelector('.bits-ghost canvas').toDataURL()!==old",arg=before,timeout=5000)
         ap.locator('[data-download]').first.click()
         assert ap.locator('#downloadDialog').is_visible()
         ap.keyboard.press('Escape')
