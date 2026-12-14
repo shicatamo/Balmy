@@ -1,0 +1,32 @@
+name: Balmy Windows security check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-windows.ps1'
+      - '.github/workflows/release-windows-scan.yml'
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch latest release metadata
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" | Set-Content -Encoding utf8 "$env:RUNNER_TEMP/release.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Release API failed' }
+      - name: Microsoft Defender and Authenticode inspection
+        shell: pwsh
+        env:
+          RELEASE_JSON: ${{ runner.temp }}/release.json
+        run: ./scripts/verify-windows.ps1

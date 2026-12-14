@@ -6,3 +6,6 @@ contact_links:
   - name: Частые вопросы Balmy (RU)
     url: https://shicatamo.github.io/Balmy/ru/faq/
     about: Ответы на частые вопросы и информация о совместимости.
+  - name: Security vulnerability / Уязвимость
+    url: https://github.com/shicatamo/Balmy/security/policy
+    about: Read the private reporting instructions before sharing security details.
