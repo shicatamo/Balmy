@@ -51,8 +51,10 @@ with sync_playwright() as pw:
                 if page.locator(".bits-ghost canvas").count():
                     page.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
                     page.locator(".bits-letter canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+                    if page.locator(".bits-ghost canvas").get_attribute("data-renderer")=="canvas2d":
+                        page.locator(".bits-ghost canvas[data-fiber-ready=true]").wait_for(state="attached",timeout=12000)
                 page.wait_for_timeout(250)
-                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
+                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,fiberThread:document.querySelector('.bits-ghost canvas')?.dataset.fiberThread||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
                 row["status"]=response.status if response else None
                 if path in ("","ru/","download/","ru/download/"):
                     page.screenshot(path=str(out/("page-"+(path.replace("/","-") or "en-home")+str(width)+".png")),full_page=True,timeout=15000)
@@ -100,6 +102,26 @@ with sync_playwright() as pw:
                 assert page.locator("html").get_attribute("lang")=="ru"
             check("Manual language switch",language)
         context.close()
+    # Reduced-motion coverage above is complemented by an actual animated-frame check.
+    animated=browser.new_context(viewport={"width":1440,"height":900},locale="en-US",color_scheme="dark",reduced_motion="no-preference")
+    motion_page=animated.new_page()
+    motion_errors=[]
+    motion_page.on("pageerror",lambda e:motion_errors.append(str(e)))
+    def animated_fibers():
+        motion_page.goto(base,wait_until="load")
+        canvas=motion_page.locator(".bits-ghost canvas[data-renderer]")
+        canvas.wait_for(state="attached",timeout=12000)
+        if canvas.get_attribute("data-renderer")=="canvas2d":
+            canvas=motion_page.locator(".bits-ghost canvas[data-fiber-ready=true]")
+            canvas.wait_for(state="attached",timeout=12000)
+            assert canvas.get_attribute("data-fiber-thread")=="worker","Expected worker renderer in Chromium"
+            assert canvas.get_attribute("data-fiber-visible")=="true","Empty fiber frame"
+            first=canvas.get_attribute("data-fiber-signature")
+            motion_page.wait_for_timeout(900)
+            assert canvas.get_attribute("data-fiber-signature")!=first,"Fiber animation did not advance"
+        assert not motion_errors,motion_errors
+    check("Animated background and worker frame",animated_fibers)
+    animated.close()
     browser.close()
 (out/"smoke.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 for kind, rows in report.items():

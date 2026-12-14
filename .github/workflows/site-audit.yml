@@ -2,7 +2,7 @@ name: Balmy technical audit
 on:
   workflow_dispatch:
   push:
-    branches: [main, performance-pass]
+    branches: [main, performance-pass, renderer-worker]
     paths:
       - '.github/workflows/site-audit.yml'
       - 'scripts/audit-site.py'
@@ -47,9 +47,11 @@ jobs:
           for mode in mobile desktop; do
             flags=()
             if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
-            npx --yes lighthouse@13.8.0 http://127.0.0.1:8769/Balmy/ "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/lighthouse-$mode.json" --quiet || echo "Lighthouse $mode did not finish"
+            for sample in 1 2 3; do
+              npx --yes lighthouse@13.8.0 http://127.0.0.1:8769/Balmy/ "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/lighthouse-$mode-$sample.json" --quiet
+            done
           done
-          node -e 'const fs=require("fs"); for(const mode of ["mobile","desktop"]){const p="audit-results/lighthouse-"+mode+".json"; if(!fs.existsSync(p))continue; const r=JSON.parse(fs.readFileSync(p)); console.log("LIGHTHOUSE "+mode+" "+JSON.stringify({categories:Object.fromEntries(Object.entries(r.categories||{}).map(([k,v])=>[k,v.score])),metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits?.[k]?.displayValue])),failed:Object.values(r.audits||{}).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode!=="numeric").map(x=>({id:x.id,title:x.title,score:x.score}))}));}'
+          node scripts/summarize-lighthouse.cjs audit-results
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4
