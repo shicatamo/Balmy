@@ -131,6 +131,72 @@ with sync_playwright() as pw:
             lp.locator('#verify-result[data-state="match"]').wait_for()
     check("Local SHA-256 verifier in both languages",verify_file)
     localized.close()
+    animated=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="no-preference")
+    ap=animated.new_page()
+    def animated_background():
+        ap.goto(base,wait_until="load")
+        ghost=ap.locator(".bits-ghost canvas[data-renderer]")
+        ghost.wait_for(state="attached",timeout=12000)
+        letter=ap.locator(".bits-letter canvas[data-renderer]")
+        letter.wait_for(state="attached",timeout=12000)
+        assert ghost.is_visible() and letter.is_visible()
+        if ghost.get_attribute("data-renderer")=="canvas2d":
+            ghost.wait_for(state="visible")
+            ap.wait_for_function("()=>document.querySelector('.bits-ghost canvas').dataset.fiberReady==='true'",timeout=12000)
+            if ghost.get_attribute("data-fiber-thread")=="worker":
+                before=ghost.get_attribute("data-fiber-signature")
+                assert ghost.get_attribute("data-fiber-visible")=="true"
+                ap.wait_for_function("(old)=>document.querySelector('.bits-ghost canvas').dataset.fiberSignature!==old",arg=before,timeout=5000)
+            else:
+                before=ghost.evaluate("(c)=>c.toDataURL()")
+                ap.wait_for_function("(old)=>document.querySelector('.bits-ghost canvas').toDataURL()!==old",arg=before,timeout=5000)
+        ap.locator('[data-download]').first.click()
+        assert ap.locator('#downloadDialog').is_visible()
+        ap.keyboard.press('Escape')
+    check("Animated background and responsive download",animated_background)
+    animated.close()
+
+    # Real animation remains enabled here. Measure input responsiveness and frame pacing
+    # rather than treating a page-load score as proof of smooth motion.
+    report["motion_metrics"]=[]
+    for width,height in ((1440,900),(390,844)):
+        context=browser.new_context(viewport={"width":width,"height":height},reduced_motion="no-preference")
+        mp=context.new_page()
+        mp.add_init_script("""window.__motion={long:[],loaf:[]};
+        for(const [type,key] of [['longtask','long'],['long-animation-frame','loaf']]){
+          if(PerformanceObserver.supportedEntryTypes.includes(type)){
+            new PerformanceObserver(list=>{for(const e of list.getEntries())window.__motion[key].push({start:e.startTime,duration:e.duration,blocking:e.blockingDuration||0})}).observe({type,buffered:true})
+          }
+        }""")
+        try:
+            mp.goto(base,wait_until="load")
+            mp.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+            frames=mp.evaluate("""()=>new Promise(resolve=>{
+              const times=[];let start=0,last=0;
+              function frame(now){if(!start){start=now;last=now}
+                else{times.push(now-last);last=now}
+                if(now-start<3000)requestAnimationFrame(frame);
+                else{const sorted=times.slice().sort((a,b)=>a-b);
+                  const entries=window.__motion;
+                  resolve({sampleMs:now-start,frames:times.length,p95FrameMs:sorted[Math.floor(sorted.length*.95)]||0,
+                    worstFrameMs:Math.max(0,...times),longTasks:entries.long.filter(e=>e.start>=start),
+                    longAnimationFrames:entries.loaf.filter(e=>e.start>=start)})}}
+              requestAnimationFrame(frame)
+            })""")
+            import time
+            timings=[]
+            for _ in range(3):
+                start=time.perf_counter()
+                mp.locator("[data-download]").first.click()
+                mp.locator("#downloadDialog").wait_for(state="visible")
+                timings.append(round((time.perf_counter()-start)*1000,1))
+                mp.keyboard.press("Escape")
+                mp.locator("#downloadDialog").wait_for(state="hidden")
+            report["motion_metrics"].append({"viewport":width,"renderer":mp.locator(".bits-ghost canvas").get_attribute("data-renderer"),"frames":frames,"downloadInteractionMs":timings})
+        except Exception as e:
+            report["motion_metrics"].append({"viewport":width,"error":str(e)[:800]})
+        finally:
+            context.close()
     browser.close()
 (out/"smoke.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 for kind, rows in report.items():
