@@ -76,6 +76,17 @@
         Релизные файлы пока не имеют коммерческой цифровой подписи, поэтому при первом запуске Windows SmartScreen может показать предупреждение. Скачивай Balmy только из официального репозитория и при необходимости сверяй SHA-256 файла.
       </div>
 
+      <details class="card verify-file" id="verify-file">
+        <summary>Проверить скачанный файл</summary>
+        <p>Выбери EXE или ZIP текущего релиза. Контрольная сумма SHA-256 вычисляется прямо в браузере, файл никуда не отправляется.</p>
+        <label for="verify-input">Файл Balmy (до 128 МБ)</label>
+        <input id="verify-input" type="file" accept=".exe,.zip" disabled />
+        <p id="verify-result" role="status" aria-live="polite"></p>
+        <code id="verify-digest" hidden></code>
+        <p>Совпадение суммы подтверждает целостность, но не заменяет цифровую подпись или антивирус. <a href="https://github.com/shicatamo/Balmy/security/policy">Политика безопасности</a>.</p>
+        <noscript>Для проверки в браузере требуется JavaScript.</noscript>
+      </details>
+
       <div class="grid-2" style="margin-top:24px">
         <article class="card">
           <h2>Системные требования</h2>
@@ -115,5 +126,6 @@
   <script src="../../assets/pages.js" defer></script>
   <script src="../../assets/app.js" defer></script>
   <script src="../../assets/background.js" defer></script>
+  <script src="../../assets/verify-file.js" defer></script>
 </body>
 </html>

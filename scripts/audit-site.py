@@ -115,6 +115,21 @@ with sync_playwright() as pw:
             assert lp.url==base+path
             assert lp.locator("html").get_attribute("lang")==lang
     check("Canonical URLs independent of browser language",stable_language_urls)
+    def verify_file():
+        import hashlib
+        sample=b"Balmy QA sample (not a release)"
+        for path in ("download/","ru/download/"):
+            lp.goto(base+path,wait_until="load")
+            lp.locator("#verify-file summary").click()
+            field=lp.locator("#verify-input")
+            field.set_input_files({"name":"qa.zip","mimeType":"application/zip","buffer":sample})
+            lp.locator('#verify-result[data-state="mismatch"]').wait_for()
+            assert lp.locator("#verify-digest").inner_text()==hashlib.sha256(sample).hexdigest()
+            # Simulate the published expected digest without downloading or executing any release.
+            lp.locator(".download-card code").first.evaluate("(e,h)=>e.textContent=h",hashlib.sha256(sample).hexdigest())
+            field.set_input_files({"name":"qa.zip","mimeType":"application/zip","buffer":sample})
+            lp.locator('#verify-result[data-state="match"]').wait_for()
+    check("Local SHA-256 verifier in both languages",verify_file)
     localized.close()
     browser.close()
 (out/"smoke.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))

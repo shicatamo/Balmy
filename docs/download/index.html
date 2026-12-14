@@ -76,6 +76,17 @@
         Official executables are not currently signed with a commercial certificate, so Windows Defender SmartScreen may display a prompt on first run after downloading. Download only from the official repository and verify the SHA-256 checksum if needed.
       </div>
 
+      <details class="card verify-file" id="verify-file">
+        <summary>Verify downloaded file</summary>
+        <p>Choose an EXE or ZIP from the current release. SHA-256 is calculated in your browser; the file is never uploaded.</p>
+        <label for="verify-input">Balmy file (up to 128 MB)</label>
+        <input id="verify-input" type="file" accept=".exe,.zip" disabled />
+        <p id="verify-result" role="status" aria-live="polite"></p>
+        <code id="verify-digest" hidden></code>
+        <p>A matching checksum verifies integrity, not publisher identity or absence of malware. <a href="https://github.com/shicatamo/Balmy/security/policy">Security policy</a>.</p>
+        <noscript>Browser verification requires JavaScript.</noscript>
+      </details>
+
       <div class="grid-2" style="margin-top:24px">
         <article class="card">
           <h2>System requirements</h2>
@@ -115,5 +126,6 @@
   <script src="../assets/pages.js" defer></script>
   <script src="../assets/app.js" defer></script>
   <script src="../assets/background.js" defer></script>
+  <script src="../assets/verify-file.js" defer></script>
 </body>
 </html>
