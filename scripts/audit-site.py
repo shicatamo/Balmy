@@ -155,6 +155,48 @@ with sync_playwright() as pw:
         ap.keyboard.press('Escape')
     check("Animated background and responsive download",animated_background)
     animated.close()
+
+    # Real animation remains enabled here. Measure input responsiveness and frame pacing
+    # rather than treating a page-load score as proof of smooth motion.
+    report["motion_metrics"]=[]
+    for width,height in ((1440,900),(390,844)):
+        context=browser.new_context(viewport={"width":width,"height":height},reduced_motion="no-preference")
+        mp=context.new_page()
+        mp.add_init_script("""window.__motion={long:[],loaf:[]};
+        for(const [type,key] of [['longtask','long'],['long-animation-frame','loaf']]){
+          if(PerformanceObserver.supportedEntryTypes.includes(type)){
+            new PerformanceObserver(list=>{for(const e of list.getEntries())window.__motion[key].push({start:e.startTime,duration:e.duration,blocking:e.blockingDuration||0})}).observe({type,buffered:true})
+          }
+        }""")
+        try:
+            mp.goto(base,wait_until="load")
+            mp.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+            frames=mp.evaluate("""()=>new Promise(resolve=>{
+              const times=[];let start=0,last=0;
+              function frame(now){if(!start){start=now;last=now}
+                else{times.push(now-last);last=now}
+                if(now-start<3000)requestAnimationFrame(frame);
+                else{const sorted=times.slice().sort((a,b)=>a-b);
+                  const entries=window.__motion;
+                  resolve({sampleMs:now-start,frames:times.length,p95FrameMs:sorted[Math.floor(sorted.length*.95)]||0,
+                    worstFrameMs:Math.max(0,...times),longTasks:entries.long.filter(e=>e.start>=start),
+                    longAnimationFrames:entries.loaf.filter(e=>e.start>=start)})}}
+              requestAnimationFrame(frame)
+            })""")
+            import time
+            timings=[]
+            for _ in range(3):
+                start=time.perf_counter()
+                mp.locator("[data-download]").first.click()
+                mp.locator("#downloadDialog").wait_for(state="visible")
+                timings.append(round((time.perf_counter()-start)*1000,1))
+                mp.keyboard.press("Escape")
+                mp.locator("#downloadDialog").wait_for(state="hidden")
+            report["motion_metrics"].append({"viewport":width,"renderer":mp.locator(".bits-ghost canvas").get_attribute("data-renderer"),"frames":frames,"downloadInteractionMs":timings})
+        except Exception as e:
+            report["motion_metrics"].append({"viewport":width,"error":str(e)[:800]})
+        finally:
+            context.close()
     browser.close()
 (out/"smoke.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 for kind, rows in report.items():
