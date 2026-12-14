@@ -5,8 +5,8 @@ const base=new URL('./',document.currentScript.src);
 if(!document.querySelector('.bits-ghost')||!document.querySelector('.bits-letter'))return;
 const mobile=matchMedia('(max-width:760px)');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let worker=null,timer=0,observer=null,active=false,canvases=null;
-const state=()=>({light:document.body.classList.contains('light'),motionOff:document.body.classList.contains('no-motion'),reduced:reduced.matches,hidden:document.hidden,dpr:devicePixelRatio||1});
+let worker=null,timer=0,observer=null,active=false,canvases=null,compareDragging=false;
+const state=()=>({light:document.body.classList.contains('light'),motionOff:document.body.classList.contains('no-motion'),reduced:reduced.matches,hidden:document.hidden||compareDragging,dpr:devicePixelRatio||1});
 const sizes=()=>Object.fromEntries(['ghost','letter'].map(k=>{const el=document.querySelector('.bits-'+k);return [k,{clientWidth:Math.max(1,el.clientWidth),clientHeight:Math.max(1,el.clientHeight)}]}));
 function fallback(){
  clearTimeout(timer);worker?.terminate();worker=null;observer?.disconnect();observer=null;active=false;
@@ -53,6 +53,7 @@ function start(){
  }catch{fallback();}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&root.dataset.backgroundState==='initial')start();sync();});
+document.addEventListener('balmy:compare-drag',e=>{compareDragging=!!e.detail;sync()});
 reduced.addEventListener('change',()=>sync());
 new MutationObserver(()=>sync()).observe(document.body,{attributes:true,attributeFilter:['class']});
 window.addEventListener('resize',()=>sync(true),{passive:true});

@@ -448,3 +448,8 @@ html[lang="ru"][data-demo-material="light"]{--demo-shot:url("preview-compact-ru-
 /* Direct split must not queue CSS interpolation on top of touch input. */
 html[data-background-quality="software"] .photo :is(.after-layer,.divider){transition:none!important}
 @media(pointer:coarse){.photo :is(.after-layer,.divider){transition:none!important}}
+
+/* Direct pointer tracking on all refresh rates, without spring or transition lag. */
+.photo :is(.after-layer,.divider){transition:none!important}
+.photo.split-dragging .after-layer{will-change:clip-path}
+.photo.split-dragging,.photo.split-dragging .compare-range{cursor:ew-resize;user-select:none}
