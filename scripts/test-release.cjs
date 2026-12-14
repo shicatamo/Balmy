@@ -18,7 +18,7 @@ for(const p of names.filter(p=>p.endsWith('.html'))){
   assert(!next[p].includes('/releases/download/'+release.tag_name+'/'),p+' stale link');
   for(const a of Object.values(model.assets))assert(next[p].includes(a.hash),p+' missing checksum');
 }
-for(const mutate of [r=>r.assets=[],r=>r.assets.forEach(a=>a.digest=null),r=>r.prerelease=true,r=>r.assets.forEach(a=>a.browser_download_url='https://example.com/file')]){
+for(const mutate of [r=>r.assets=[],r=>r.assets.push({...r.assets[0],name:'unexpected.exe'}),r=>r.assets.forEach(a=>a.digest=null),r=>r.prerelease=true,r=>r.assets.forEach(a=>a.browser_download_url='https://example.com/file')]){
  const invalid=clone(future);mutate(invalid);assert.throws(()=>renderRelease(invalid,files));
 }
 console.log('Release synchronization regression checks passed.');

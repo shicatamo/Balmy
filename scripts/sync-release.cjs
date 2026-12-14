@@ -4,7 +4,7 @@ function renderRelease(release, files) {
   const names=['Balmy-Setup-x64.exe','Balmy-Setup-arm64.exe','Balmy-Portable-x64.zip','Balmy-Portable-arm64.zip'];
   if (!release || release.draft!==false || release.prerelease!==false || typeof release.tag_name!=='string' || !/^v?\d+\.\d+\.\d+(?:\.\d+)?$/.test(release.tag_name)) throw Error('Expected a stable public numeric release tag');
   const tag=release.tag_name, version=tag.replace(/^v/,''), releaseUrl=repository+'/releases/tag/'+tag;
-  if (!Array.isArray(release.assets)) throw Error('Missing release assets');
+  if (!Array.isArray(release.assets) || release.assets.length!==names.length) throw Error('Expected exactly four official release assets');
   const assets=Object.fromEntries(names.map(name=>{
     const candidates=release.assets.filter(x=>x.name===name);
     const a=candidates[0],url=repository+'/releases/download/'+tag+'/'+name;

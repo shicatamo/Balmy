@@ -106,6 +106,16 @@ with sync_playwright() as pw:
                 assert page.locator("html").get_attribute("lang")=="ru"
             check("Manual language switch",language)
         context.close()
+    # Both canonical language URLs must remain stable even with a Russian browser locale.
+    localized=browser.new_context(locale="ru-RU",reduced_motion="reduce")
+    lp=localized.new_page()
+    def stable_language_urls():
+        for path,lang in [("","en"),("ru/","ru")]:
+            lp.goto(base+path,wait_until="load")
+            assert lp.url==base+path
+            assert lp.locator("html").get_attribute("lang")==lang
+    check("Canonical URLs independent of browser language",stable_language_urls)
+    localized.close()
     browser.close()
 (out/"smoke.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
 for kind, rows in report.items():

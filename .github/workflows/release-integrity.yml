@@ -1,0 +1,28 @@
+name: Balmy release integrity
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-downloads.py'
+      - '.github/workflows/release-integrity.yml'
+  release:
+    types: [published, edited]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch current release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+      - name: Verify downloaded files and portable architecture
+        env:
+          RELEASE_JSON: ${{ runner.temp }}/release.json
+        run: python3 scripts/verify-downloads.py
