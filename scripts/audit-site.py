@@ -1,0 +1,105 @@
+import json, os, re, sys, time, urllib.request, urllib.error
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+base = os.environ.get("BALMY_LOCAL_URL", "http://127.0.0.1:8769/Balmy/")
+live = "https://shicatamo.github.io/Balmy/"
+pages = ["", "ru/", "download/", "ru/download/", "features/", "ru/features/", "guides/", "ru/guides/", "faq/", "ru/faq/", "privacy-en.html", "privacy-ru.html"]
+report = {"live_http": [], "downloads": [], "browser": [], "interactions": [], "security": []}
+out = Path("audit-results")
+out.mkdir(exist_ok=True)
+def http(url, method="GET"):
+    req = urllib.request.Request(url, method=method, headers={"User-Agent":"Balmy website QA"})
+    try:
+        with urllib.request.urlopen(req, timeout=18) as r:
+            return {"url": url, "status":r.status,"final_url":r.url,"content_type":r.headers.get("Content-Type"),"hsts":r.headers.get("Strict-Transport-Security"),"csp":r.headers.get("Content-Security-Policy"),"nosniff":r.headers.get("X-Content-Type-Options"),"length":r.headers.get("Content-Length")}
+    except urllib.error.HTTPError as e:
+        return {"url":url,"status":e.code,"error":str(e)}
+    except Exception as e:
+        return {"url":url,"error":str(e)}
+
+release=json.loads(Path(os.environ["RELEASE_JSON"]).read_text())
+for path in pages+["sitemap.xml","assets/release.json"]:
+    report["live_http"].append(http(live+path))
+for asset in release["assets"]:
+    if asset["name"] in ["Balmy-Setup-x64.exe","Balmy-Setup-arm64.exe","Balmy-Portable-x64.zip","Balmy-Portable-arm64.zip"]:
+        result=http(asset["browser_download_url"],"HEAD")
+        result["expected_bytes"]=asset["size"]
+        report["downloads"].append(result)
+
+def check(name, action):
+    try:
+        action()
+        report["interactions"].append({"name":name,"pass":True})
+    except Exception as e:
+        report["interactions"].append({"name":name,"pass":False,"error":str(e)[:800]})
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(headless=True,args=["--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"])
+    for width,height,theme in [(1440,900,"dark"),(390,844,"light")]:
+        context=browser.new_context(viewport={"width":width,"height":height},locale="en-US",color_scheme=theme,reduced_motion="reduce")
+        context.add_init_script("""window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push({directive:e.violatedDirective,blocked:e.blockedURI}));""")
+        page=context.new_page()
+        for path in pages:
+            errors=[]; failed=[]
+            def onerror(e): errors.append(str(e))
+            def onfailed(r): failed.append({"url":r.url,"failure":r.failure})
+            page.on("pageerror",onerror);page.on("requestfailed",onfailed)
+            row={"path":path or "/","viewport":width,"theme":theme}
+            try:
+                response=page.goto(base+path,wait_until="load",timeout=30000)
+                page.wait_for_timeout(250)
+                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
+                row["status"]=response.status if response else None
+                if path in ("","ru/","download/","ru/download/"):
+                    page.screenshot(path=str(out/("page-"+(path.replace("/","-") or "en-home")+str(width)+".png")),full_page=True,timeout=15000)
+            except Exception as e:
+                row["error"]=str(e)[:800]
+            row["pageErrors"]=errors;row["requestFailures"]=failed
+            report["browser"].append(row)
+            page.remove_listener("pageerror",onerror);page.remove_listener("requestfailed",onfailed)
+        if width==1440:
+            page.goto(base,wait_until="load")
+            def downloads():
+                page.locator("[data-download]").first.click()
+                assert page.locator("#downloadDialog").is_visible()
+                page.locator('[data-arch="arm64"]').click()
+                assert page.locator("#setupName").inner_text()=="Balmy-Setup-arm64.exe"
+                assert "/"+release["tag_name"]+"/Balmy-Setup-arm64.exe" in page.locator("#setupName").locator("xpath=ancestor::a").get_attribute("href")
+                page.keyboard.press("Escape")
+                page.locator("#downloadDialog").wait_for(state="hidden")
+            check("Download modal and ARM64 link",downloads)
+            def settings():
+                page.locator('[data-page="settings"]').click(force=True)
+                assert page.locator("#settingspage").is_visible()
+                page.locator('[data-page="profiles"]').click(force=True)
+                assert page.locator("#profilepage").is_visible()
+            check("Profiles and settings navigation",settings)
+            def compare():
+                page.locator('[data-view="compare"]').click()
+                assert page.locator("#compareview").is_visible()
+                page.locator('[data-scene="landscape"]').click()
+                assert page.locator('[data-scene="landscape"]').get_attribute("aria-pressed")=="true"
+                page.locator('[data-preset="warm"]').click()
+                assert page.locator("#original").evaluate("(i)=>i.complete&&i.naturalWidth>0")
+            check("Before/after demo and presets",compare)
+            def theme_switch():
+                page.locator("#theme").click()
+                page.locator("#siteTheme").select_option("light")
+                assert page.locator("body").evaluate("(e)=>e.classList.contains('light')")
+                page.locator("#siteTheme").select_option("dark")
+                assert not page.locator("body").evaluate("(e)=>e.classList.contains('light')")
+                page.keyboard.press("Escape")
+            check("Light and dark theme",theme_switch)
+            def language():
+                page.locator("#lang").click()
+                page.wait_for_url("**/Balmy/ru/")
+                assert page.locator("html").get_attribute("lang")=="ru"
+            check("Manual language switch",language)
+        context.close()
+    browser.close()
+(out/"smoke.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+for kind, rows in report.items():
+    for row in rows:
+        print(kind, json.dumps(row,ensure_ascii=False))
+print("AUDIT: "+json.dumps({"live_ok":sum(x.get("status")==200 for x in report["live_http"]),"live_total":len(report["live_http"]),"downloads_ok":sum(x.get("status")==200 for x in report["downloads"]),"browser_pages":len(report["browser"]),"page_errors":sum(bool(x.get("pageErrors") or x.get("error")) for x in report["browser"]),"overflow_pages":sum(x.get("overflow",0)>1 for x in report["browser"]),"csp_missing":sum(not x.get("csp") for x in report["browser"]),"interactions_pass":sum(x["pass"] for x in report["interactions"]),"interactions_total":len(report["interactions"])}))

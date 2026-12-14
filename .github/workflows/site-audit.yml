@@ -1,0 +1,58 @@
+name: Balmy technical audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/site-audit.yml'
+      - 'scripts/audit-site.py'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Prepare release-aware site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          mkdir -p "$RUNNER_TEMP/site-root" audit-results
+          node scripts/sync-release.cjs docs "$RUNNER_TEMP/site-root/Balmy" "$RUNNER_TEMP/release.json"
+          node scripts/check-site.cjs "$RUNNER_TEMP/site-root/Balmy"
+          python -m http.server 8769 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site-root" > "$RUNNER_TEMP/server.log" 2>&1 &
+      - name: Install browser testing dependencies
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Check public HTTP, downloads, browser and interactions
+        env:
+          RELEASE_JSON: ${{ runner.temp }}/release.json
+        run: python scripts/audit-site.py
+      - name: Lighthouse mobile and desktop (local release build)
+        if: always()
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          for mode in mobile desktop; do
+            flags=()
+            if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+            npx --yes lighthouse@13.8.0 http://127.0.0.1:8769/Balmy/ "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/lighthouse-$mode.json" --quiet || echo "Lighthouse $mode did not finish"
+          done
+          node -e 'const fs=require("fs"); for(const mode of ["mobile","desktop"]){const p="audit-results/lighthouse-"+mode+".json"; if(!fs.existsSync(p))continue; const r=JSON.parse(fs.readFileSync(p)); console.log("LIGHTHOUSE "+mode+" "+JSON.stringify({categories:Object.fromEntries(Object.entries(r.categories||{}).map(([k,v])=>[k,v.score])),metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits?.[k]?.displayValue])),failed:Object.values(r.audits||{}).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode!=="numeric").map(x=>({id:x.id,title:x.title,score:x.score}))}));}'
+      - name: Upload audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: balmy-site-audit
+          path: audit-results/
+          retention-days: 14
