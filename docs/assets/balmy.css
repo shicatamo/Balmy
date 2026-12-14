@@ -334,8 +334,8 @@ html[data-background-quality="software"] :is(.modal,.v6modal,.liveDialog,#profil
 html[data-background-quality="software"] body.light :is(.modal,.v6modal,.liveDialog,#profileMenu){
   background:rgba(235,242,248,.97);
 }
-/* Preserve the tilted presentation, without continually re-rasterizing its
-   text and controls in software. The background continues to animate. */
+/* Preserve the tilted presentation without continually re-rasterizing its
+   text and controls in software; the background uses a static captured frame. */
 @media(min-width:1051px){
   html[data-background-quality="software"] #app{
     animation:none;
@@ -346,7 +346,9 @@ html[data-background-quality="software"] body.light :is(.modal,.v6modal,.liveDia
 }
 
 /* Cheap first frame on every device; upgrade only after both worker effects draw. */
-.bits-background::before{content:"";position:absolute;inset:0;background:transparent;opacity:1;pointer-events:none}
+.bits-background::before{content:"";position:absolute;inset:0;background:url("poster-wide-dark.webp") center/cover no-repeat;opacity:1;pointer-events:none}
+body.light .bits-background::before{background-image:url("poster-wide-light.webp")}
+@media(max-width:760px){.bits-background::before{background-image:url("poster-tall-dark.webp")}body.light .bits-background::before{background-image:url("poster-tall-light.webp")}}
 
 html[data-background-state="animated"] .bits-background::before{opacity:0;transition:opacity .2s ease-out}
 html:not([data-background-state="animated"]) .bits-background :is(.bits-ghost,.bits-letter){visibility:hidden;mask-image:none;mix-blend-mode:normal}
