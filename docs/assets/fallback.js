@@ -20,7 +20,7 @@ const narrow=matchMedia('(max-width:760px)').matches;
 const compact=narrow||software;
 const frameInterval=software&&!narrow?83:compact?55:33;
 const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789', reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let w=0,h=0,t=0,last=0,raf=0,grid=[],glyphTick=-1,cols=0,rows=0,nextWord=2000,nextBurst=0;
+let w=0,h=0,t=0,last=0,raf=0,grid=[],activeGlyphs=[],glyphTick=-1,cols=0,rows=0,nextWord=2000,nextBurst=0;
 const allowed=()=>!document.hidden&&!reduced.matches&&!document.body.classList.contains('no-motion');
 let fiberWidth=1,fiberHeight=1;
 function size(){
@@ -30,7 +30,7 @@ function size(){
  fiberWidth=Math.max(1,Math.round(w*fd));fiberHeight=Math.max(1,Math.round(h*fd));
  if(gc){gc.canvas.width=fiberWidth;gc.canvas.height=fiberHeight;gc.setTransform(fd,0,0,fd,0,0);}
  if(lc){const d=Math.min(devicePixelRatio||1,compact?1:1.5,(compact?1280:2560)/Math.max(w,h));lc.canvas.width=Math.max(1,Math.round(w*d));lc.canvas.height=Math.max(1,Math.round(h*d));lc.setTransform(d,0,0,d,0,0);}
- grid=[];cols=Math.ceil(w/14);rows=Math.ceil(h/18);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)grid.push({x:8+c*14,y:10+r*18,ch:chars[Math.random()*chars.length|0],start:0,end:0,color:0,word:null});glyphTick=-1;draw();wake()}
+ grid=[];activeGlyphs=[];cols=Math.ceil(w/14);rows=Math.ceil(h/18);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)grid.push({x:8+c*14,y:10+r*18,ch:chars[Math.random()*chars.length|0],start:0,end:0,color:0,word:null});glyphTick=-1;draw();wake()}
 let fiberFrame=null,stampCache=[],sampleX=null,sampleIX=null,sampleFX=null;
 const U=Float64Array.from({length:130},(_,i)=>i/129), envelope=U.map(u=>Math.sin(Math.PI*u));
 const V=Float64Array.from({length:34},(_,j)=>(j-16.5)/16.5), SV=V.map(v=>Math.sin(v*3)), CV=V.map(v=>Math.cos(v*3));
@@ -92,13 +92,14 @@ if(allowed() && t>=nextBurst && cols>7 && rows>4){
   const isWord=t>=nextWord&&Math.random()<.12&&Array.from({length:5},(_,k)=>grid[row*cols+col+k].end<=t).every(Boolean);
   const length=isWord?5:1+Math.floor(Math.random()*6),color=Math.random()<.5?0:1;
   if(isWord)nextWord=t+7000+Math.random()*9000;
-  for(let k=0;k<length;k++){const cell=grid[row*cols+col+k];if(cell.end>t)continue;cell.start=t+k*35;cell.end=cell.start+(isWord?1700:550+Math.random()*600);cell.color=color;cell.word=isWord?{ch:'BALMY'[k],lock:t+230+k*55,unlock:t+1120+k*45}:null;cell.ch=randomGlyph();}
+  for(let k=0;k<length;k++){const cell=grid[row*cols+col+k];if(cell.end>t)continue;cell.start=t+k*35;cell.end=cell.start+(isWord?1700:550+Math.random()*600);cell.color=color;cell.word=isWord?{ch:'BALMY'[k],lock:t+230+k*55,unlock:t+1120+k*45}:null;cell.ch=randomGlyph();if(!activeGlyphs.includes(cell))activeGlyphs.push(cell);}
 }
 const tick=Math.floor(t/65),changed=tick!==glyphTick;glyphTick=tick;
 lc.clearRect(0,0,w,h);lc.font='13px Consolas, monospace';lc.textAlign='center';lc.textBaseline='middle';
-for(const c of grid){if(t<c.start||t>=c.end)continue;const locked=c.word&&t>=c.word.lock&&t<c.word.unlock;if(locked)c.ch=c.word.ch;else if(changed)c.ch=randomGlyph();const age=t-c.start,remain=c.end-t;lc.globalAlpha=(locked?.60:.72*Math.min(1,age/120,remain/430));lc.fillStyle=(light?['#263d4c','#0f9f6e']:['#ffffff','#61dca3'])[c.color];lc.fillText(c.ch,c.x,c.y);}lc.globalAlpha=1;
+activeGlyphs=activeGlyphs.filter(c=>t<c.end);activeGlyphs.sort((a,b)=>a.y-b.y||a.x-b.x);
+for(const c of activeGlyphs){if(t<c.start)continue;const locked=c.word&&t>=c.word.lock&&t<c.word.unlock;if(locked)c.ch=c.word.ch;else if(changed)c.ch=randomGlyph();const age=t-c.start,remain=c.end-t;lc.globalAlpha=(locked?.60:.72*Math.min(1,age/120,remain/430));lc.fillStyle=(light?['#263d4c','#0f9f6e']:['#ffffff','#61dca3'])[c.color];lc.fillText(c.ch,c.x,c.y);}lc.globalAlpha=1;
 }}
 function loop(now){raf=0;if(!allowed())return;if(!last)last=now;if(now-last>=frameInterval){t+=Math.min(100,now-last);last=now;draw()}raf=requestAnimationFrame(loop)}
 function wake(){cancelAnimationFrame(raf);raf=0;last=0;if(allowed())raf=requestAnimationFrame(loop);else draw()}
-new ResizeObserver(size).observe(g.parentElement);const obs=new MutationObserver(wake);obs.observe(document.body,{attributes:true,attributeFilter:['class']});document.querySelectorAll('dialog').forEach(d=>obs.observe(d,{attributes:true,attributeFilter:['open']}));document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake);size();
+new ResizeObserver(size).observe(g.parentElement);let prevLight=document.body.classList.contains('light'),prevAllowed=allowed();const obs=new MutationObserver(()=>{const light=document.body.classList.contains('light'),active=allowed();if(active!==prevAllowed){prevAllowed=active;wake()}if(light!==prevLight){prevLight=light;draw()}});obs.observe(document.body,{attributes:true,attributeFilter:['class']});document.addEventListener('visibilitychange',wake);reduced.addEventListener('change',wake);size();
 })();
