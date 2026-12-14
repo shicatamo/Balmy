@@ -48,11 +48,10 @@ with sync_playwright() as pw:
             row={"path":path or "/","viewport":width,"theme":theme}
             try:
                 response=page.goto(base+path,wait_until="load",timeout=30000)
-                if page.locator(".bits-ghost canvas").count():
-                    page.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
-                    page.locator(".bits-letter canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+                if page.locator(".bits-background").count():
+                    page.wait_for_function("document.documentElement.dataset.backgroundState === 'poster' || document.documentElement.dataset.backgroundState === 'animated'",timeout=12000)
                 page.wait_for_timeout(250)
-                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
+                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.hasAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
                 row["status"]=response.status if response else None
                 if path in ("","ru/","download/","ru/download/"):
                     page.screenshot(path=str(out/("page-"+(path.replace("/","-") or "en-home")+str(width)+".png")),full_page=True,timeout=15000)
@@ -90,7 +89,7 @@ with sync_playwright() as pw:
                 page.locator('[data-scene="landscape"]').click()
                 assert page.locator('[data-scene="landscape"]').get_attribute("aria-pressed")=="true"
                 page.locator('[data-preset="warm"]').click()
-                assert page.locator("#original").evaluate("(i)=>i.complete&&i.naturalWidth>0")
+                page.wait_for_function("document.querySelector('#original').complete && document.querySelector('#original').naturalWidth>0")
             check("Before/after demo and presets",compare)
             def theme_switch():
                 page.locator("#theme").click()
@@ -112,7 +111,9 @@ with sync_playwright() as pw:
     def adaptive_material():
         for path in ("","ru/"):
             ap.goto(base+path,wait_until="load")
-            ap.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+            ap.wait_for_function("document.documentElement.dataset.backgroundState === 'poster'",timeout=12000)
+            assert ap.locator(".bits-background canvas").count()==0
+            assert not ap.locator("#original").get_attribute("src")
             quality=ap.locator("html").get_attribute("data-background-quality")
             if quality=="software":
                 assert ap.locator("#app").evaluate("(e)=>getComputedStyle(e).backdropFilter")== "none"

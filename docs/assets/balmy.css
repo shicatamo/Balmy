@@ -344,3 +344,11 @@ html[data-background-quality="software"] body.light :is(.modal,.v6modal,.liveDia
   html[data-background-quality="software"] .liveDialog #app{transform:none}
   html[data-background-quality="software"] .stageart{animation:none}
 }
+
+/* Cheap first frame on every device; upgrade only after both worker effects draw. */
+.bits-background::before{content:"";position:absolute;inset:0;background:url("background-poster-dark.svg") center/cover no-repeat;opacity:1;pointer-events:none}
+body.light .bits-background::before{background-image:url("background-poster-light.svg")}
+html[data-background-state="animated"] .bits-background::before{opacity:0;transition:opacity .2s ease-out}
+html:not([data-background-state="animated"]) .bits-background :is(.bits-ghost,.bits-letter){visibility:hidden;mask-image:none;mix-blend-mode:normal}
+.bits-background canvas[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.bits-background::before{transition:none!important}}
