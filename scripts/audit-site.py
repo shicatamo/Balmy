@@ -132,6 +132,22 @@ with sync_playwright() as pw:
             ap.keyboard.press("Escape")
             ap.locator("#downloadDialog").wait_for(state="hidden")
     check("Adaptive material with motion enabled in both languages",adaptive_material)
+    def static_poster():
+        for width,height,kind in [(1440,900,"wide"),(390,844,"tall")]:
+            ap.set_viewport_size({"width":width,"height":height})
+            ap.goto(base,wait_until="load")
+            ap.locator('html[data-background-state="poster"]').wait_for(state="attached",timeout=12000)
+            ap.locator("#theme").click()
+            for theme in ("light","dark"):
+                ap.locator("#siteTheme").select_option(theme)
+                expected=f"poster-{kind}-{theme}.webp"
+                assert expected in ap.locator(".bits-background").evaluate("(e)=>getComputedStyle(e,'::before').backgroundImage")
+                assert ap.evaluate("""async name=>{const img=new Image();img.src='./assets/'+name;await img.decode();return img.naturalWidth>0}""",expected)
+            ap.keyboard.press("Escape")
+            ap.locator("#personalDialog").wait_for(state="hidden")
+            assert ap.locator(".bits-background canvas").count()==0
+        ap.set_viewport_size({"width":1440,"height":900})
+    check("Captured static backgrounds on desktop/mobile and in both themes",static_poster)
     def worker_integration():
         # Force only the isolated test instance to run real shaders on SwiftShader.
         # The production capability gate remains untouched.

@@ -6,13 +6,15 @@ on:
     paths:
       - '.github/workflows/site-audit.yml'
       - 'scripts/audit-site.py'
+      - 'scripts/audit-http.py'
+      - 'scripts/summarize-performance.cjs'
       - 'docs/**'
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
         with:
@@ -54,6 +56,24 @@ jobs:
             done
           done
           node -e 'const fs=require("fs"); for(const locale of ["en","ru"])for(const mode of ["mobile","desktop"]){const p="audit-results/lighthouse-"+locale+"-"+mode+".json"; const r=JSON.parse(fs.readFileSync(p)); if(r.runtimeError)throw Error(JSON.stringify(r.runtimeError)); console.log("LIGHTHOUSE "+locale+" "+mode+" "+JSON.stringify({categories:Object.fromEntries(Object.entries(r.categories||{}).map(([k,v])=>[k,v.score])),metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits?.[k]?.displayValue])),failed:Object.values(r.audits||{}).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode!=="numeric").map(x=>({id:x.id,title:x.title,score:x.score}))}));}'
+      - name: Repeated Lighthouse measurements with HTTP compression
+        if: always()
+        run: |
+          python scripts/audit-http.py --directory "$RUNNER_TEMP/site-root" --port 8770 > "$RUNNER_TEMP/gzip-server.log" 2>&1 &
+          for attempt in {1..20}; do curl -fsS http://127.0.0.1:8770/Balmy/ >/dev/null && break; sleep 1; done
+          export CHROME_PATH="$(command -v google-chrome)"
+          for locale in en ru; do
+            suffix=""
+            if [ "$locale" = ru ]; then suffix="ru/"; fi
+            for mode in mobile desktop; do
+              flags=()
+              if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+              for trial in 1 2 3 4 5; do
+                npx --yes lighthouse@13.8.0 "http://127.0.0.1:8770/Balmy/$suffix" "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/gzip-$locale-$mode-$trial.json" --quiet
+              done
+            done
+          done
+          node scripts/summarize-performance.cjs
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4
