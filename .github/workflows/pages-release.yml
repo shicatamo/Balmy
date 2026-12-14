@@ -1,0 +1,99 @@
+name: Balmy website — release sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/**'
+      - '.github/workflows/pages-release.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/**'
+      - '.github/workflows/pages-release.yml'
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: balmy-pages-${{ github.event_name == 'release' && 'release-dispatch' || github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  release-dispatch:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - name: Request deployment from the main branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages-release.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  build:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      deploy_ready: ${{ steps.source.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch current stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+      - name: Build synchronized website
+        run: node scripts/sync-release.cjs docs _site "$RUNNER_TEMP/release.json"
+      - name: Validate generated files and run regression tests
+        run: |
+          node scripts/check-site.cjs _site
+          node scripts/test-release.cjs docs "$RUNNER_TEMP/release.json"
+          find _site/assets -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+      - name: Check that Pages uses GitHub Actions
+        id: source
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          if [ "$mode" = workflow ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo 'Pages still publishes from a branch; keeping the live site unchanged.'
+          fi
+      - name: Upload website
+        if: steps.source.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'release' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.deploy_ready == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy synchronized site
+        id: deployment
+        uses: actions/deploy-pages@v4
