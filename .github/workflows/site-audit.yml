@@ -2,17 +2,23 @@ name: Balmy technical audit
 on:
   workflow_dispatch:
   push:
-    branches: [main, performance-pass]
+    branches: [main, performance-pass, performance-adaptive-material]
     paths:
       - '.github/workflows/site-audit.yml'
       - 'scripts/audit-site.py'
+      - 'scripts/audit-mobile.py'
+      - 'scripts/audit-http.py'
+      - 'scripts/summarize-performance.cjs'
       - 'docs/**'
+concurrency:
+  group: balmy-site-audit-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
         with:
@@ -35,21 +41,48 @@ jobs:
       - name: Install browser testing dependencies
         run: |
           python -m pip install playwright==1.56.0
-          python -m playwright install --with-deps chromium
+          python -m playwright install --with-deps chromium webkit
       - name: Check public HTTP, downloads, browser and interactions
         env:
           RELEASE_JSON: ${{ runner.temp }}/release.json
         run: python scripts/audit-site.py
+      - name: Mobile touch and responsive QA (Chromium and WebKit)
+        if: always()
+        run: python scripts/audit-mobile.py
       - name: Lighthouse mobile and desktop (local release build)
         if: always()
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
-          for mode in mobile desktop; do
-            flags=()
-            if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
-            npx --yes lighthouse@13.8.0 http://127.0.0.1:8769/Balmy/ "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/lighthouse-$mode.json" --quiet || echo "Lighthouse $mode did not finish"
+          for locale in en ru; do
+            suffix=""
+            if [ "$locale" = ru ]; then suffix="ru/"; fi
+            for mode in mobile desktop; do
+              flags=()
+              if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+              npx --yes lighthouse@13.8.0 "http://127.0.0.1:8769/Balmy/$suffix" "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/lighthouse-$locale-$mode.json" --quiet
+            done
           done
-          node -e 'const fs=require("fs"); for(const mode of ["mobile","desktop"]){const p="audit-results/lighthouse-"+mode+".json"; if(!fs.existsSync(p))continue; const r=JSON.parse(fs.readFileSync(p)); console.log("LIGHTHOUSE "+mode+" "+JSON.stringify({categories:Object.fromEntries(Object.entries(r.categories||{}).map(([k,v])=>[k,v.score])),metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits?.[k]?.displayValue])),failed:Object.values(r.audits||{}).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode!=="numeric").map(x=>({id:x.id,title:x.title,score:x.score}))}));}'
+          node -e 'const fs=require("fs"); for(const locale of ["en","ru"])for(const mode of ["mobile","desktop"]){const p="audit-results/lighthouse-"+locale+"-"+mode+".json"; const r=JSON.parse(fs.readFileSync(p)); if(r.runtimeError)throw Error(JSON.stringify(r.runtimeError)); console.log("LIGHTHOUSE "+locale+" "+mode+" "+JSON.stringify({categories:Object.fromEntries(Object.entries(r.categories||{}).map(([k,v])=>[k,v.score])),metrics:Object.fromEntries(["first-contentful-paint","largest-contentful-paint","total-blocking-time","cumulative-layout-shift","speed-index"].map(k=>[k,r.audits?.[k]?.displayValue])),failed:Object.values(r.audits||{}).filter(x=>x.score!==null&&x.score<1&&x.scoreDisplayMode!=="numeric").map(x=>({id:x.id,title:x.title,score:x.score}))}));}'
+      - name: Repeated Lighthouse measurements with HTTP compression
+        if: always()
+        run: |
+          python scripts/audit-http.py --directory "$RUNNER_TEMP/site-root" --port 8770 > "$RUNNER_TEMP/gzip-server.log" 2>&1 &
+          for attempt in {1..20}; do curl -fsS http://127.0.0.1:8770/Balmy/ >/dev/null && break; sleep 1; done
+          export CHROME_PATH="$(command -v google-chrome)"
+          # Interleave locales and viewports so chronological runner variation is visible.
+          # Every trial is retained and included in acceptance; no retries or discarded scores.
+          for trial in 1 2 3 4 5; do
+            for locale in en ru; do
+              suffix=""
+              if [ "$locale" = ru ]; then suffix="ru/"; fi
+              for mode in mobile desktop; do
+                flags=()
+                if [ "$mode" = desktop ]; then flags+=(--preset=desktop); fi
+                npx --yes lighthouse@13.8.0 "http://127.0.0.1:8770/Balmy/$suffix" "${flags[@]}" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="audit-results/gzip-$locale-$mode-$trial.json" --save-assets --quiet
+              done
+            done
+          done
+          node scripts/summarize-performance.cjs
       - name: Upload audit reports
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,0 +1,36 @@
+name: Capture Balmy static rendering assets
+on:
+  push:
+    branches: [performance-adaptive-material]
+    paths:
+      - 'scripts/capture-site-assets.py'
+      - '.github/workflows/capture-site-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.56.0 pillow
+          python -m playwright install --with-deps chromium
+      - name: Capture actual site renderings
+        run: |
+          mkdir -p "$RUNNER_TEMP/capture-root"
+          ln -s "$GITHUB_WORKSPACE/docs" "$RUNNER_TEMP/capture-root/Balmy"
+          python -m http.server 8769 --bind 127.0.0.1 --directory "$RUNNER_TEMP/capture-root" &
+          python scripts/capture-site-assets.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balmy-static-assets
+          path: captured-assets/
+          retention-days: 7

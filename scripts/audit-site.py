@@ -48,11 +48,10 @@ with sync_playwright() as pw:
             row={"path":path or "/","viewport":width,"theme":theme}
             try:
                 response=page.goto(base+path,wait_until="load",timeout=30000)
-                if page.locator(".bits-ghost canvas").count():
-                    page.locator(".bits-ghost canvas[data-renderer]").wait_for(state="attached",timeout=12000)
-                    page.locator(".bits-letter canvas[data-renderer]").wait_for(state="attached",timeout=12000)
+                if page.locator(".bits-background").count():
+                    page.locator('html[data-background-state="poster"], html[data-background-state="animated"]').wait_for(state="attached",timeout=12000)
                 page.wait_for_timeout(250)
-                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
+                row.update(page.evaluate("""()=>({title:document.title,lang:document.documentElement.lang,canonical:document.querySelector('link[rel=canonical]')?.href||null,csp:!!document.querySelector('meta[http-equiv=Content-Security-Policy]'),cspViolations:window.__csp||[],renderer:document.querySelector('.bits-ghost canvas')?.dataset.renderer||null,quality:document.documentElement.dataset.backgroundQuality||null,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),brokenImages:[...document.images].filter(i=>i.hasAttribute('src')&&i.complete&&!i.naturalWidth).map(i=>i.src)})"""))
                 row["status"]=response.status if response else None
                 if path in ("","ru/","download/","ru/download/"):
                     page.screenshot(path=str(out/("page-"+(path.replace("/","-") or "en-home")+str(width)+".png")),full_page=True,timeout=15000)
@@ -73,6 +72,7 @@ with sync_playwright() as pw:
                 page.locator("#downloadDialog").wait_for(state="hidden")
             check("Download modal and ARM64 link",downloads)
             def settings():
+                page.locator("#demoPreview").click()
                 page.locator('[data-page="settings"]').click(force=True)
                 assert page.locator("#settingspage").is_visible()
                 page.locator('[data-page="profiles"]').click(force=True)
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
                 page.locator('[data-scene="landscape"]').click()
                 assert page.locator('[data-scene="landscape"]').get_attribute("aria-pressed")=="true"
                 page.locator('[data-preset="warm"]').click()
-                assert page.locator("#original").evaluate("(i)=>i.complete&&i.naturalWidth>0")
+                page.wait_for_function("()=>document.querySelector('#original').complete && document.querySelector('#original').naturalWidth>0")
             check("Before/after demo and presets",compare)
             def theme_switch():
                 page.locator("#theme").click()
@@ -106,6 +106,71 @@ with sync_playwright() as pw:
                 assert page.locator("html").get_attribute("lang")=="ru"
             check("Manual language switch",language)
         context.close()
+    # Exercise the actual software-rendering path with motion enabled, in both languages.
+    adaptive=browser.new_context(viewport={"width":1440,"height":900},reduced_motion="no-preference")
+    ap=adaptive.new_page()
+    def adaptive_material():
+        for path in ("","ru/"):
+            ap.goto(base+path,wait_until="load")
+            ap.locator('html[data-background-state="poster"]').wait_for(state="attached",timeout=12000)
+            assert ap.locator(".bits-background canvas").count()==0
+            assert not ap.locator("#original").get_attribute("src")
+            assert ap.locator("#demoPreview").is_visible()
+            assert ap.locator("#mainrows input").count()==0
+            ap.locator("#demoPreview").focus()
+            ap.keyboard.press("Enter")
+            assert ap.locator("#app").is_visible()
+            assert ap.locator("#mainrows input").count()==3
+            assert ap.locator("#app [data-page=profiles]").evaluate("(e)=>e===document.activeElement")
+            quality=ap.locator("html").get_attribute("data-background-quality")
+            if quality=="software":
+                assert ap.locator("#app").evaluate("(e)=>getComputedStyle(e).backdropFilter")== "none"
+                assert ap.locator("#app").evaluate("(e)=>getComputedStyle(e).animationName")== "none"
+            assert not ap.locator("body").evaluate("(e)=>e.classList.contains('no-motion')")
+            ap.locator("[data-download]").first.click()
+            assert ap.locator("#downloadDialog").is_visible()
+            ap.keyboard.press("Escape")
+            ap.locator("#downloadDialog").wait_for(state="hidden")
+    check("Adaptive material with motion enabled in both languages",adaptive_material)
+    def static_poster():
+        for width,height,kind in [(1440,900,"wide"),(390,844,"tall")]:
+            ap.set_viewport_size({"width":width,"height":height})
+            ap.goto(base,wait_until="load")
+            ap.locator('html[data-background-state="poster"]').wait_for(state="attached",timeout=12000)
+            ap.locator("#theme").click()
+            for theme in ("light","dark"):
+                ap.locator("#siteTheme").select_option(theme)
+                expected=f"poster-{kind}-{theme}.webp"
+                assert expected in ap.locator(".bits-background").evaluate("(e)=>getComputedStyle(e,'::before').backgroundImage")
+                assert ap.evaluate("""async name=>{const img=new Image();img.src='./assets/'+name;await img.decode();return img.naturalWidth>0}""",expected)
+            ap.keyboard.press("Escape")
+            ap.locator("#personalDialog").wait_for(state="hidden")
+            assert ap.locator(".bits-background canvas").count()==0
+        ap.set_viewport_size({"width":1440,"height":900})
+    check("Captured static backgrounds on desktop/mobile and in both themes",static_poster)
+    def worker_integration():
+        # Force only the isolated test instance to run real shaders on SwiftShader.
+        # The production capability gate remains untouched.
+        ap.goto(base,wait_until="load")
+        result=ap.evaluate("""()=>new Promise((resolve,reject)=>{
+          const w=new Worker('./assets/render-worker.js');
+          const canvases={};
+          for(const k of ['ghost','letter']){
+            const c=document.createElement('canvas');c.width=c.height=1;c.style.display='none';
+            document.body.append(c);canvases[k]=c.transferControlToOffscreen();
+          }
+          const timer=setTimeout(()=>{w.terminate();reject(Error('worker initialization timed out'))},25000);
+          w.onerror=e=>{clearTimeout(timer);w.terminate();reject(Error(e.message))};
+          w.onmessage=({data:m})=>{
+            if(m.type==='error'){clearTimeout(timer);w.terminate();reject(Error(m.reason))}
+            if(m.type==='ready'){clearTimeout(timer);w.terminate();resolve('both real shader frames rendered')}
+          };
+          const size={clientWidth:320,clientHeight:200};
+          w.postMessage({type:'start',canvases,sizes:{ghost:{...size},letter:{...size}},mobile:true,state:{light:false,reduced:true,motionOff:true,hidden:false,dpr:1}},Object.values(canvases));
+        })""")
+        assert result=="both real shader frames rendered"
+    check("Actual worker shader initialization (isolated software GPU integration)",worker_integration)
+    adaptive.close()
     # Both canonical language URLs must remain stable even with a Russian browser locale.
     localized=browser.new_context(locale="ru-RU",reduced_motion="reduce")
     lp=localized.new_page()
