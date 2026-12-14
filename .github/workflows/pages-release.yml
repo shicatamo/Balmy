@@ -61,6 +61,7 @@ jobs:
       - name: Validate generated files and run regression tests
         run: |
           node scripts/check-site.cjs _site
+          python3 scripts/check-seo.py _site
           node scripts/test-release.cjs docs "$RUNNER_TEMP/release.json"
           find _site/assets -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
       - name: Check that Pages uses GitHub Actions

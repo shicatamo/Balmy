@@ -25,3 +25,9 @@ GitHub Pages does not rebuild branch-published sites from commits made using GIT
 ## Rollback
 
 Switch Settings → Pages back to Deploy from a branch, main, /docs to restore the branch-published template, or revert this change and rerun deployment of the desired revision. Do not delete the live site.
+
+## Release security and technical SEO checks
+
+The release-integrity workflow downloads all four published assets, checks byte count and SHA-256 against GitHub release metadata, validates ZIP paths and CRC, and checks the PE machine field of the portable Balmy.exe. Installer stub architecture is informational only; it does not prove the payload architecture. The audit never executes a binary and is not a malware scan or publisher signature verification. CI downloads can increase the GitHub asset download counters.
+
+The Pages build validates all 12 canonical URLs, reciprocal language links, sitemap entries, unique titles/descriptions and application metadata. Language URLs remain stable rather than automatically redirecting on browser language. These checks do not prove search indexing or ranking.
