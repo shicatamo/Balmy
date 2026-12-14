@@ -33,3 +33,7 @@ The release-integrity workflow downloads all four published assets, checks byte 
 The Pages build validates all 12 canonical URLs, reciprocal language links, sitemap entries, unique titles/descriptions and application metadata. Language URLs remain stable rather than automatically redirecting on browser language. These checks do not prove search indexing or ranking.
 
 The audited v1.0.0 SHA-256 values are pinned in release-policy.json because that release predates immutability. Future versions must have GitHub's immutable flag before the website is updated. Publish future releases from drafts with all four files attached. The malware-scan workflow updates ClamAV definitions and scans the public packages without running executables; failures or scanner limits are not treated as clean results. A clean static scan is not a guarantee of safety or a substitute for Authenticode.
+
+## Daily project monitoring
+
+The project monitor runs daily, records public release download counters by version/package, stars, forks and watchers, checks all 12 live pages, the domain root robots.txt, sitemap and live release metadata, and lists the latest completed main-branch security/deployment workflows. JSON snapshots are retained as Actions artifacts for 90 days; the job summary is human-readable. It does not download the packages, add tracking scripts, collect personal information, or measure unique visitors or installs. Other CI checks may increase the raw download counters. A failing monitor signals a problem; it does not change the live site or release.

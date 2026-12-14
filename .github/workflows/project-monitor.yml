@@ -1,0 +1,47 @@
+name: Balmy project monitor
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/monitor-project.py'
+      - '.github/workflows/project-monitor.yml'
+  schedule:
+    - cron: '43 6 * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: balmy-project-monitor
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Fetch public project data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY" > "$RUNNER_TEMP/repo.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" > "$RUNNER_TEMP/release.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq 'add' > "$RUNNER_TEMP/releases.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&per_page=100" > "$RUNNER_TEMP/runs.json"
+      - name: Check public website and collect statistics
+        env:
+          REPO_JSON: ${{ runner.temp }}/repo.json
+          RELEASE_JSON: ${{ runner.temp }}/release.json
+          RELEASES_JSON: ${{ runner.temp }}/releases.json
+          RUNS_JSON: ${{ runner.temp }}/runs.json
+        run: python3 scripts/monitor-project.py
+      - name: Store daily snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: balmy-project-snapshot
+          path: monitor-results/snapshot.json
+          retention-days: 90
+          if-no-files-found: warn
