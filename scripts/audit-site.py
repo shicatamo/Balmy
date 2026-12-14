@@ -92,6 +92,37 @@ with sync_playwright() as pw:
                 page.locator('[data-preset="warm"]').click()
                 page.wait_for_function("()=>document.querySelector('#original').complete && document.querySelector('#original').naturalWidth>0")
             check("Before/after demo and presets",compare)
+            def compare_drag():
+                photo=page.locator("#photo")
+                page.locator('[data-mode="split"]').click()
+                photo.scroll_into_view_if_needed()
+                box=photo.bounding_box()
+                y=box["y"]+box["height"]*.5
+                page.mouse.move(box["x"]+box["width"]*.15,y)
+                page.mouse.down()
+                try:
+                    page.mouse.move(box["x"]+box["width"]*.82,y,steps=12)
+                    page.wait_for_function("()=>Number(document.querySelector('#split').value)>=80")
+                    result=photo.evaluate("""e=>{
+                      const a=e.querySelector('.after-layer'),b=e.querySelector('.after-content'),d=e.querySelector('.divider');
+                      return {cut:new DOMMatrixReadOnly(getComputedStyle(a).transform).m41/e.clientWidth,inner:new DOMMatrixReadOnly(getComputedStyle(b).transform).m41,outer:new DOMMatrixReadOnly(getComputedStyle(a).transform).m41,divider:new DOMMatrixReadOnly(getComputedStyle(d).transform).m41,clip:getComputedStyle(a).clipPath,drag:e.classList.contains('split-dragging')};
+                    }""")
+                    assert .79<result["cut"]<.85 and abs(result["inner"]+result["outer"])<1 and abs(result["divider"]-result["outer"]+1)<1 and result["clip"]=="none" and result["drag"],result
+                finally:
+                    page.mouse.up()
+                assert not photo.evaluate("e=>e.classList.contains('split-dragging')")
+                page.locator('[data-mode="before"]').click()
+                assert photo.locator(".after-layer").evaluate("e=>getComputedStyle(e).visibility")=="hidden"
+                page.locator('[data-mode="after"]').click()
+                assert photo.locator(".after-layer").evaluate("e=>new DOMMatrixReadOnly(getComputedStyle(e).transform).m41")==0
+                page.locator('[data-mode="split"]').click()
+                page.locator("#split").focus()
+                page.keyboard.press("Home")
+                assert page.locator("#split").input_value()=="0"
+                page.keyboard.press("End")
+                assert page.locator("#split").input_value()=="100"
+                assert photo.locator(".after-layer").evaluate("e=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(e).transform).m41-e.clientWidth)<1")
+            check("Direct compare drag, aligned image layers and keyboard endpoints",compare_drag)
             def theme_switch():
                 page.locator("#theme").click()
                 page.locator("#siteTheme").select_option("light")

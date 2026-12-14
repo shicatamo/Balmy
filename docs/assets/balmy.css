@@ -448,3 +448,12 @@ html[lang="ru"][data-demo-material="light"]{--demo-shot:url("preview-compact-ru-
 /* Direct split must not queue CSS interpolation on top of touch input. */
 html[data-background-quality="software"] .photo :is(.after-layer,.divider){transition:none!important}
 @media(pointer:coarse){.photo :is(.after-layer,.divider){transition:none!important}}
+
+/* Keep the color-filtered image at a fixed visual position. Move only two
+   compositor-friendly layers in opposite directions, with a rectangular
+   overflow clip instead of re-clipping the SVG-filtered image each frame. */
+.photo .after-layer,.photo[data-mode=before] .after-layer,.photo[data-mode=after] .after-layer{clip-path:none;transition:none!important;transform:translate3d(50%,0,0);will-change:transform}
+.photo .after-content{position:absolute;inset:0;transform:translate3d(-50%,0,0);will-change:transform}
+.photo .divider{left:0;transform:translate3d(0,0,0);transition:none!important;will-change:transform}
+.photo[data-mode=before] .after-layer{visibility:hidden}
+.photo.split-dragging,.photo.split-dragging .compare-range{cursor:ew-resize;user-select:none}
