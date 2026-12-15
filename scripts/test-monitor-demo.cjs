@@ -61,3 +61,15 @@ test('starter presets are localized and copies do not share display state', () =
   assert.equal(model.readDisplay(profiles[0],0).gamma, 1);
   assert.equal(model.readDisplay(profiles[0],0).sat, 0);
 });
+
+test('three display bounds preserve the mixed-resolution native arrangement', () => {
+  const [primary, left, right] = model.displayLayout;
+  assert.ok(left.left < primary.left && primary.left < right.left);
+  assert.ok(primary.w > right.w && right.w > left.w);
+  assert.ok(primary.top < right.top && right.top < left.top);
+  assert.equal(primary.h, 100);
+  assert.equal(left.h, 50);
+  assert.ok(Math.abs(left.top + left.h / 2 - 50) < .001);
+  assert.ok(Math.abs(right.top + right.h / 2 - 50) < .001);
+  assert.equal(Math.round(model.displayAspect * 100), 385);
+});
