@@ -28,6 +28,18 @@ function renderRelease(release, files) {
         const data=JSON.parse(json);if(data['@type']!=='SoftwareApplication')throw Error('Unexpected schema in '+path);data.softwareVersion=version;data.downloadUrl=releaseUrl;return whole.replace(json,JSON.stringify(data));
       },path+' structured data');
       if(home){
+        // The build rewrites download links in balmy.js, even if its source did not change.
+        // Use the same feature + release revision for all three tightly coupled UI assets.
+        const revisions=new Set(), demoAssets=new Set();
+        c=c.replace(/(\b(?:src|href)="(?:\.\.?\/)?assets\/(balmy-demo-model\.js|balmy\.js|balmy\.css)\?v=)([a-zA-Z0-9._-]+)"/g,(_full,prefix,name,cache)=>{
+          if(demoAssets.has(name))throw Error('Duplicate demo asset in '+path+': '+name);
+          demoAssets.add(name);
+          const feature=cache.replace(/-release-v?\d+(?:\.\d+){2,3}$/,'');
+          if(!feature)throw Error('Missing feature revision in '+path+': '+name);
+          revisions.add(feature);
+          return prefix+feature+'-release-'+tag+'"';
+        });
+        if(demoAssets.size!==3||revisions.size!==1)throw Error('Expected three demo assets with one feature revision in '+path);
         c=one(c,/<dl class="hashes">[\s\S]*?<\/dl>/,'<dl class="hashes">'+names.map(n=>'<dt>'+n+' · '+size(n,ru)+'</dt><dd><code>'+assets[n].hash+'</code></dd>').join('')+'</dl>',path+' checksums');
         const bilingual=(en,r,cls='')=>'<p'+(cls?' class="'+cls+'"':'')+' data-en="'+en+'" data-ru="'+r+'">'+(ru?r:en)+'</p>';
         const enNote='Version '+version+'. '+(tag==='v1.0.0'?'Files are currently unsigned, so Windows may show a SmartScreen warning. ARM64 has not been tested on physical hardware.':'See the release notes for signing and ARM64 compatibility information.');

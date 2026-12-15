@@ -6,7 +6,7 @@ const http = require('node:http');
 const path = require('node:path');
 const {chromium} = require('playwright');
 
-async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {}) {
+async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {}, releaseTag = '') {
   const versionedDemoAssets = ['assets/balmy-demo-model.js','assets/balmy.js','assets/balmy.css'];
   const types = {'.css':'text/css','.html':'text/html','.js':'application/javascript','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
   const server = http.createServer(async (req,res)=>{
@@ -44,6 +44,20 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       assert.equal(assetVersions.length,versionedDemoAssets.length);
       assert.ok(assetVersions.every(Boolean),'Demo assets must bypass old unversioned browser caches');
       assert.equal(new Set(assetVersions).size,1,'HTML should select one revision for all three demo assets');
+      if(releaseTag) {
+        assert.ok(assetVersions.every(value=>value.endsWith('-release-'+releaseTag)),'Generated HTML versions demo assets for the current release');
+        const downloads=page.locator('#downloadDialog');
+        await page.locator('[data-download]').first().click();
+        const packageUrl=(id)=>downloads.locator('#'+id).evaluate(el=>el.closest('a').getAttribute('href'));
+        const baseUrl='https://github.com/shicatamo/Balmy/releases/download/'+releaseTag+'/';
+        assert.equal(await packageUrl('setupName'),baseUrl+'Balmy-Setup-x64.exe');
+        assert.equal(await packageUrl('portableName'),baseUrl+'Balmy-Portable-x64.zip');
+        await downloads.locator('[data-arch="arm64"]').click();
+        assert.equal(await packageUrl('setupName'),baseUrl+'Balmy-Setup-arm64.exe');
+        assert.equal(await packageUrl('portableName'),baseUrl+'Balmy-Portable-arm64.zip');
+        await downloads.locator('[data-close]').click();
+        await downloads.waitFor({state:'hidden'});
+      }
       const copy=locale==='ru'?'3 виртуальных монитора':'3 virtual displays';
       const note=page.locator('.previewnote .aboutbtn');
       assert.ok(await note.isVisible());
@@ -173,5 +187,9 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
     }
   } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
 }
-if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1;});
+if(require.main===module){
+  const [site,releaseJson]=process.argv.slice(2);
+  const tag=releaseJson?JSON.parse(require('node:fs').readFileSync(releaseJson,'utf8')).tag_name:'';
+  run(site?path.resolve(site):undefined,{},tag).catch(error=>{console.error(error);process.exitCode=1;});
+}
 module.exports=run;

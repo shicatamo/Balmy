@@ -71,7 +71,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/balmy-browser-test" --no-audit --no-fund --ignore-scripts playwright@1.56.0
           export NODE_PATH="$RUNNER_TEMP/balmy-browser-test/node_modules"
           export CHROMIUM_PATH="$(command -v google-chrome)"
-          node scripts/test-monitor-demo-browser.cjs
+          node scripts/test-monitor-demo-browser.cjs _site "$RUNNER_TEMP/release.json"
       - name: Check that Pages uses GitHub Actions
         id: source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
