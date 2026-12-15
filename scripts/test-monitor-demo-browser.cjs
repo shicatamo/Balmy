@@ -7,10 +7,18 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {}) {
+  const versionedDemoAssets = ['assets/balmy-demo-model.js','assets/balmy.js','assets/balmy.css'];
   const types = {'.css':'text/css','.html':'text/html','.js':'application/javascript','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
   const server = http.createServer(async (req,res)=>{
-    const pathname = new URL(req.url,'http://127.0.0.1').pathname;
+    const url = new URL(req.url,'http://127.0.0.1');
+    const pathname = url.pathname;
     const relative = pathname.slice(1)+(pathname.endsWith('/')?'index.html':'');
+    // An unversioned request can pick up an earlier deployment from a warm cache.
+    if (versionedDemoAssets.includes(relative) && !url.searchParams.get('v')) {
+      if (relative.endsWith('.js')) res.writeHead(200,{'content-type':'application/javascript'}).end('throw Error("Old unversioned demo JS from cache")');
+      else res.writeHead(410).end();
+      return;
+    }
     const file = path.resolve(docRoot,relative);
     if (!file.startsWith(docRoot+path.sep)) {res.writeHead(404).end();return;}
     try {const payload = overrides[relative] ?? await fs.readFile(file);res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'}).end(payload);}
@@ -32,6 +40,10 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       page.on('pageerror', error => errors.push(error.message));
       await page.addInitScript(theme=>localStorage.setItem('balmy-site-preferences-v1',JSON.stringify({theme,appTheme:'system',autoAccent:false,motion:false})),theme);
       await page.goto('http://127.0.0.1:'+server.address().port+'/'+(locale==='ru'?'ru/':''));
+      const assetVersions=await page.locator('script[src], link[rel="stylesheet"]').evaluateAll((nodes,assets)=>nodes.map(node=>new URL(node.src||node.href)).filter(url=>assets.includes(url.pathname.slice(1))).map(url=>url.searchParams.get('v')),versionedDemoAssets);
+      assert.equal(assetVersions.length,versionedDemoAssets.length);
+      assert.ok(assetVersions.every(Boolean),'Demo assets must bypass old unversioned browser caches');
+      assert.equal(new Set(assetVersions).size,1,'HTML should select one revision for all three demo assets');
       const copy=locale==='ru'?'3 виртуальных монитора':'3 virtual displays';
       const note=page.locator('.previewnote .aboutbtn');
       assert.ok(await note.isVisible());
