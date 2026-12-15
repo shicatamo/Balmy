@@ -523,3 +523,28 @@ html[data-background-quality="software"] .photo :is(.after-layer,.divider){trans
 /* Compare controls are interactive only in their own photo, below the view tabs. */
 .previewbar { position:relative; z-index:5; }
 #compareview .photo { isolation:isolate; }
+
+/* Start with the primary display's compact row; reveal the map only on request. */
+#app .displayrow {
+  grid-template-columns:minmax(0,1fr) minmax(60px,.6fr) max-content 26px;
+}
+#app .displayrow.is-multi {
+  grid-template-columns:minmax(0,1fr) minmax(60px,.6fr) max-content repeat(2,26px);
+}
+#app .topology-surface[hidden], #app .display-select-all[hidden] { display:none; }
+#app .display-mode {
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:28px; min-width:0; padding:0 6px; border:1px solid var(--appborder);
+  border-radius:5px; background:var(--appraise); color:var(--apptext);
+  font:inherit; font-size:11px; font-weight:600; white-space:nowrap; cursor:pointer;
+}
+#app .display-mode .icon { width:11px; height:11px; }
+#app .display-mode[aria-expanded=true] { border-color:var(--a); color:var(--a); background:var(--appactive); }
+#app .display-mode[aria-expanded=true] .icon { transform:rotate(180deg); }
+#app .display-mode:hover { border-color:var(--a); }
+#app .display-mode:focus-visible { outline:2px solid var(--a); outline-offset:2px; }
+@media (max-width:580px) {
+  #app .displayrow { grid-template-columns:minmax(0,1fr) minmax(55px,.6fr) max-content 32px; }
+  #app .displayrow.is-multi { grid-template-columns:minmax(0,1fr) minmax(50px,.6fr) max-content repeat(2,32px); }
+  #app .display-mode { min-height:38px; min-width:44px; padding-inline:5px; }
+}

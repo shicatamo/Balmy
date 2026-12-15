@@ -78,6 +78,18 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       assert.equal(await val('gamma'),'0');
       assert.equal(await slider('gamma').evaluate(el=>el.style.getPropertyValue('--fill')),'50%');
       assert.ok((await page.locator('#mainrows').textContent()).includes(names.global));
+      const mode=page.locator('#displayMode'), topology=page.locator('#topologySurface'), selectAllIcon=page.locator('#selectAllDisplays');
+      assert.equal(await mode.getAttribute('aria-controls'),'topologySurface');
+      assert.equal(await mode.getAttribute('aria-expanded'),'false');
+      assert.ok(await mode.isVisible());
+      assert.equal(await topology.isVisible(),false,'Start with a compact display row');
+      assert.equal(await selectAllIcon.isVisible(),false);
+      const compactHeight=await page.locator('.displayrow').evaluate(el=>el.getBoundingClientRect().height);
+      await mode.press('Enter');
+      assert.equal(await mode.getAttribute('aria-expanded'),'true');
+      assert.ok(await topology.isVisible());
+      assert.ok(await selectAllIcon.isVisible());
+      assert.ok(await page.locator('.displayrow').evaluate(el=>el.getBoundingClientRect().height)>compactHeight+50);
       assert.equal(await pick(names.one).getAttribute('aria-pressed'),'true');
       await set('gamma',60);await set('temp',35);await set('r',-10);await page.locator('#depth').selectOption('4');
       await pick(names.two).click();
@@ -105,6 +117,24 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       const toggleThird=page.locator('#monitorMap [data-toggle-monitor="2"]');
       await toggleThird.click();
       assert.equal(await toggleThird.getAttribute('aria-pressed'),'true');
+      // Collapsing changes the active target, without trashing the expanded selection.
+      await mode.click();
+      assert.equal(await mode.getAttribute('aria-expanded'),'false');
+      assert.equal(await topology.isVisible(),false);
+      assert.equal(await selectAllIcon.isVisible(),false);
+      assert.equal(await page.locator('#depth').inputValue(),'4');
+      assert.equal(await val('gamma'),'60','Compact mode only reads the primary display');
+      await set('gamma',32);
+      assert.equal(await val('sat'),'-25','Saturation stays shared in compact mode');
+      await page.locator('[data-view="compare"]').click();
+      assert.equal(await val('gamma','demo'),'32','Compact mode compares the primary display');
+      assert.equal(await page.locator('#compareview select').count(),0);
+      await page.locator('[data-view="app"]').click();
+      await mode.click();
+      assert.equal(await mode.getAttribute('aria-expanded'),'true');
+      assert.equal(await toggleThird.getAttribute('aria-pressed'),'true','Expanded group selection survives');
+      assert.equal(await pick(names.two).getAttribute('aria-pressed'),'true');
+      assert.equal(await pick(names.one).getAttribute('aria-pressed'),'false');
       await page.locator('[data-view="compare"]').click();
       assert.equal(await page.locator('#compareview select').count(),0,'Comparison has no separate monitor picker');
       assert.equal(await val('gamma','demo'),'-60','Group preview retains the last individually selected display');
@@ -115,7 +145,7 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       await pick(names.two).click({modifiers:['Control']});
       assert.equal(await page.locator('#monitorMap .topology-pick[aria-pressed=true]').count(),2);
       await page.locator('[data-view="compare"]').click();
-      assert.equal(await val('gamma','demo'),'60');assert.equal(await val('sat','demo'),'-25');
+      assert.equal(await val('gamma','demo'),'32','Primary-only edits survive returning to multi-display mode');assert.equal(await val('sat','demo'),'-25');
       await page.waitForFunction(()=>document.querySelector('#precisionRed').getAttribute('type')==='discrete');
       assert.equal(new Set((await page.locator('#precisionRed').getAttribute('tableValues')).split(' ')).size,16);
       await page.locator('[data-view="app"]').click();
@@ -130,7 +160,12 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       assert.ok((await page.locator('#shortcutMessage').textContent()).includes(names.base));
       assert.ok(await page.locator('#shortcutSave').isDisabled());
       assert.deepEqual(errors,[]);
-      console.log(locale, theme, viewport.width+'px: monitor/selection/preview regression passed');
+      await page.reload();
+      if(await opener.isVisible())await opener.click();
+      assert.equal(await mode.getAttribute('aria-expanded'),'false','Compact is the default even after visiting expanded mode');
+      assert.equal(await topology.isVisible(),false);
+      assert.deepEqual(errors,[]);
+      console.log(locale, theme, viewport.width+'px: compact/multi/preview regression passed');
       await page.close();
     }
   } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
