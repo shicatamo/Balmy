@@ -1,0 +1,82 @@
+// Optional headless browser regression: install Playwright + Chromium, then
+// run node scripts/test-monitor-demo-browser.cjs (CHROMIUM_PATH overrides bundled Chromium).
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const http = require('node:http');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {}) {
+  const types = {'.css':'text/css','.html':'text/html','.js':'application/javascript','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+  const server = http.createServer(async (req,res)=>{
+    const pathname = new URL(req.url,'http://127.0.0.1').pathname;
+    const relative = pathname.slice(1)+(pathname.endsWith('/')?'index.html':'');
+    const file = path.resolve(docRoot,relative);
+    if (!file.startsWith(docRoot+path.sep)) {res.writeHead(404).end();return;}
+    try {const payload = overrides[relative] ?? await fs.readFile(file);res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'}).end(payload);}
+    catch {res.writeHead(404).end();}
+  });
+  await new Promise((resolve,reject)=>server.listen(0,'127.0.0.1',resolve).once('error',reject));
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined});
+    for (const c of [
+      {locale:'en',theme:'dark', viewport:{width:1366,height:900}},
+      {locale:'en',theme:'light',viewport:{width:390,height:844}},
+      {locale:'ru',theme:'dark',viewport:{width:390,height:844}},
+      {locale:'ru',theme:'light',viewport:{width:1366,height:900}},
+    ]) {
+      const {locale,theme,viewport}=c;
+      const page = await browser.newPage({viewport,colorScheme:theme,locale:locale==='ru'?'ru-RU':'en-US',reducedMotion:'reduce'});
+      const errors = [];
+      page.on('pageerror', error => errors.push(error.message));
+      await page.addInitScript(theme=>localStorage.setItem('balmy-site-preferences-v1',JSON.stringify({theme,appTheme:'system',autoAccent:false,motion:false})),theme);
+      await page.goto('http://127.0.0.1:'+server.address().port+'/'+(locale==='ru'?'ru/':''));
+      const opener=page.locator('#demoPreview');
+      if(await opener.isVisible())await opener.click();
+      const names=locale==='ru'?{one:'Дисплей 1',two:'Дисплей 2',all:'Выбрать все мониторы',base:'Обычный',mixed:'Разные значения',global:'Общая для всех мониторов'}:{one:'Display 1',two:'Display 2',all:'Select all displays',base:'Neutral',mixed:'Mixed values',global:'Global across all displays'};
+      const pick=name=>page.locator('#monitorMap').getByRole('button',{name,exact:true});
+      const slider=(key,where='app')=>page.locator('input[data-where="'+where+'"][data-param="'+key+'"]');
+      const set=(key,v,where='app')=>slider(key,where).fill(String(v));
+      const val=(key,where='app')=>slider(key,where).inputValue();
+      assert.equal(await page.locator('#app').getAttribute('data-material'),theme);
+      assert.equal(await page.locator('#apptitle').textContent(),names.base);
+      assert.deepEqual(await page.locator('#depth option:not([disabled])').evaluateAll(options=>options.map(o=>o.value)),['8','7','6','5','4','3','2']);
+      assert.equal(await val('gamma'),'0');
+      assert.equal(await slider('gamma').evaluate(el=>el.style.getPropertyValue('--fill')),'50%');
+      assert.ok((await page.locator('#mainrows').textContent()).includes(names.global));
+      assert.equal(await pick(names.one).getAttribute('aria-pressed'),'true');
+      await set('gamma',60);await set('temp',35);await set('r',-10);await page.locator('#depth').selectOption('4');
+      await pick(names.two).click();
+      assert.equal(await val('gamma'),'0');assert.equal(await val('temp'),'0');assert.equal(await val('r'),'0');
+      assert.equal(await page.locator('#depth').inputValue(),'8');
+      await set('gamma',-60);await set('sat',-25);await set('b',18);
+      await pick(names.one).click();
+      assert.equal(await val('gamma'),'60');assert.equal(await val('temp'),'35');assert.equal(await val('r'),'-10');
+      assert.equal(await val('b'),'0');assert.equal(await val('sat'),'-25');assert.equal(await page.locator('#depth').inputValue(),'4');
+      await pick(names.all).click();
+      assert.equal(await slider('gamma').getAttribute('aria-valuetext'),names.mixed);
+      assert.equal(await page.locator('#depth').inputValue(),'');
+      await set('temp',44);
+      await pick(names.two).click();
+      assert.equal(await val('temp'),'44');
+      await page.locator('[data-view="compare"]').click();
+      const compare=page.locator('#compareMonitor');
+      assert.equal(await compare.inputValue(),'1');
+      assert.equal(await val('gamma','demo'),'-60');
+      await compare.selectOption('0');
+      assert.equal(await val('gamma','demo'),'60');assert.equal(await val('sat','demo'),'-25');
+      assert.equal(await page.locator('#previewDisplayName').textContent(),names.one);
+      await page.waitForFunction(()=>document.querySelector('#precisionRed').getAttribute('type')==='discrete');
+      assert.equal(new Set((await page.locator('#precisionRed').getAttribute('tableValues')).split(' ')).size,16);
+      await compare.selectOption('1');
+      await page.waitForFunction(()=>document.querySelector('#precisionRed').getAttribute('type')==='identity');
+      assert.equal(await page.locator('#satMatrix').getAttribute('values'),'0.75');
+      assert.deepEqual(errors,[]);
+      console.log(locale, theme, viewport.width+'px: monitor/selection/preview regression passed');
+      await page.close();
+    }
+  } finally {if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
+}
+if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1;});
+module.exports=run;
