@@ -32,6 +32,10 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       page.on('pageerror', error => errors.push(error.message));
       await page.addInitScript(theme=>localStorage.setItem('balmy-site-preferences-v1',JSON.stringify({theme,appTheme:'system',autoAccent:false,motion:false})),theme);
       await page.goto('http://127.0.0.1:'+server.address().port+'/'+(locale==='ru'?'ru/':''));
+      const copy=locale==='ru'?'3 виртуальных монитора':'3 virtual displays';
+      const note=page.locator('.previewnote .aboutbtn');
+      assert.ok(await note.isVisible());
+      assert.ok((await note.textContent()).includes(copy));
       const opener=page.locator('#demoPreview');
       if(await opener.isVisible())await opener.click();
       const names=locale==='ru'?{one:'Дисплей 1',two:'Дисплей 2',all:'Выбрать все мониторы',base:'Обычный',mixed:'Разные значения',global:'Общая для всех мониторов'}:{one:'Display 1',two:'Display 2',all:'Select all displays',base:'Neutral',mixed:'Mixed values',global:'Global across all displays'};
