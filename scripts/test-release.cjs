@@ -14,6 +14,20 @@ future.tag_name=release.tag_name==='v99.99.99'?'v99.99.98':'v99.99.99';
 future.assets.forEach((a,i)=>{a.browser_download_url=a.browser_download_url.replace('/'+release.tag_name+'/','/'+future.tag_name+'/');a.size=13000000+i*1000000;a.digest='sha256:'+String(i+1).repeat(64)});
 const next=renderRelease(future,files),model=JSON.parse(next['assets/release.json']);
 new Function(next['assets/balmy.js']);
+const revisions=html=>[...html.matchAll(/assets\/(balmy-demo-model\.js|balmy\.js|balmy\.css)\?v=([a-zA-Z0-9._-]+)"/g)].map(m=>[m[1],m[2]]);
+for(const p of ['index.html','ru/index.html']){
+  const source=revisions(files[p]), before=revisions(current[p]), after=revisions(next[p]);
+  assert.equal(source.length,3,p+' versions all three UI assets');
+  assert.equal(new Set(source.map(([,v])=>v)).size,1,p+' one source revision');
+  assert.deepEqual(before,source.map(([name,v])=>[name,v+'-release-'+release.tag_name]),p+' current release cache keys');
+  assert.deepEqual(after,source.map(([name,v])=>[name,v+'-release-'+future.tag_name]),p+' cache keys advance across release-only updates');
+}
+const rebuilt=renderRelease(future,current);
+for(const p of ['index.html','ru/index.html'])assert.deepEqual(revisions(rebuilt[p]),revisions(next[p]),'Replace previous release suffix when regenerating '+p);
+const downloadJs=next['assets/balmy.js'];
+assert(downloadJs.includes('/releases/download/'+future.tag_name+'/'),'Runtime architecture switch uses generated release tag');
+assert(!downloadJs.includes('/releases/download/'+release.tag_name+'/'),'Runtime architecture switch has no stale release tag');
+
 for(const p of names.filter(p=>p.endsWith('.html'))){
   assert(next[p].includes(model.version),p+' version');
   assert(!next[p].includes('/releases/download/'+release.tag_name+'/'),p+' stale link');
