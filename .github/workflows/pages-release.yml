@@ -64,6 +64,14 @@ jobs:
           python3 scripts/check-seo.py _site
           node scripts/test-release.cjs docs "$RUNNER_TEMP/release.json"
           find _site/assets -type f -name '*.js' -print0 | xargs -0 -r -n1 node --check
+          node --test scripts/test-monitor-demo.cjs
+      - name: Verify the interactive EN/RU multi-monitor demo in Chrome
+        if: github.event_name == 'pull_request'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/balmy-browser-test" --no-audit --no-fund --ignore-scripts playwright@1.56.0
+          export NODE_PATH="$RUNNER_TEMP/balmy-browser-test/node_modules"
+          export CHROMIUM_PATH="$(command -v google-chrome)"
+          node scripts/test-monitor-demo-browser.cjs
       - name: Check that Pages uses GitHub Actions
         id: source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
