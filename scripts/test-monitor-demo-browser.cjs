@@ -128,8 +128,11 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       assert.equal(await val('sat'),'-25','Saturation stays shared in compact mode');
       await page.locator('[data-view="compare"]').click();
       assert.equal(await val('gamma','demo'),'32','Compact mode compares the primary display');
+      await set('gamma',37,'demo');
+      assert.equal(await val('gamma','demo'),'37','Editing the compact comparison targets the primary display');
       assert.equal(await page.locator('#compareview select').count(),0);
       await page.locator('[data-view="app"]').click();
+      assert.equal(await val('gamma'),'37');
       await mode.click();
       assert.equal(await mode.getAttribute('aria-expanded'),'true');
       assert.equal(await toggleThird.getAttribute('aria-pressed'),'true','Expanded group selection survives');
@@ -145,7 +148,7 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       await pick(names.two).click({modifiers:['Control']});
       assert.equal(await page.locator('#monitorMap .topology-pick[aria-pressed=true]').count(),2);
       await page.locator('[data-view="compare"]').click();
-      assert.equal(await val('gamma','demo'),'32','Primary-only edits survive returning to multi-display mode');assert.equal(await val('sat','demo'),'-25');
+      assert.equal(await val('gamma','demo'),'37','Primary-only edits survive returning to multi-display mode');assert.equal(await val('sat','demo'),'-25');
       await page.waitForFunction(()=>document.querySelector('#precisionRed').getAttribute('type')==='discrete');
       assert.equal(new Set((await page.locator('#precisionRed').getAttribute('tableValues')).split(' ')).size,16);
       await page.locator('[data-view="app"]').click();
