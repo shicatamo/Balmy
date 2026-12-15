@@ -75,19 +75,22 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {},
       assert.equal(await page.locator('#app > .appmain > #profilepage > #mainrows').count(),1);
       assert.equal(await page.locator('#app > .appmain > #profilepage #rgbrows').count(),1);
       assert.equal(await page.locator('#app > .appmain > #settingspage').count(),1);
-      const measured=await page.locator('#app').evaluate(app=>{
-        const pick=(el)=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
-        const children=['#monitorMap','.sliderrow','.appfooter'].map(selector=>pick(app.querySelector(selector)));
-        return {app:pick(app),children,docWidth:document.documentElement.scrollWidth,windowWidth:innerWidth,appWidth:app.clientWidth,appScroll:app.scrollWidth};
-      });
-      for(const child of measured.children) {
-        assert.ok(child.left>=measured.app.left-2&&child.right<=measured.app.right+2,'Map, slider and footer stay within horizontally');
-        if(viewport.width>=1051)assert.ok(child.top>=measured.app.top-2&&child.bottom<=measured.app.bottom+2,'Map, slider and footer stay within the desktop window');
-      }
-      if(viewport.width<581) {
-        assert.ok(measured.docWidth<=measured.windowWidth+2,'No horizontal overflow on the mobile page');
-        assert.ok(measured.appScroll<=measured.appWidth+2,'No horizontal overflow in the mobile demo window');
-      }
+      const checkLayout=async (expanded)=>{
+        const measured=await page.locator('#app').evaluate((app,expanded)=>{
+          const pick=(el)=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};
+          const children=[expanded?'#monitorMap':'#displayMode','.sliderrow','.appfooter'].map(selector=>pick(app.querySelector(selector)));
+          return {app:pick(app),children,docWidth:document.documentElement.scrollWidth,windowWidth:innerWidth,appWidth:app.clientWidth,appScroll:app.scrollWidth};
+        },expanded);
+        for(const child of measured.children) {
+          assert.ok(child.left>=measured.app.left-2&&child.right<=measured.app.right+2,'Display control, slider and footer stay within horizontally');
+          if(viewport.width>=1051)assert.ok(child.top>=measured.app.top-2&&child.bottom<=measured.app.bottom+2,'Display control, slider and footer stay within the desktop window');
+        }
+        if(viewport.width<581) {
+          assert.ok(measured.docWidth<=measured.windowWidth+2,'No horizontal overflow on the mobile page');
+          assert.ok(measured.appScroll<=measured.appWidth+2,'No horizontal overflow in the mobile demo window');
+        }
+      };
+      await checkLayout(false);
       assert.deepEqual(await page.locator('#depth option:not([disabled])').evaluateAll(options=>options.map(o=>o.value)),['8','7','6','5','4','3','2']);
       assert.equal(await val('gamma'),'0');
       assert.equal(await slider('gamma').evaluate(el=>el.style.getPropertyValue('--fill')),'50%');
@@ -103,6 +106,7 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {},
       assert.equal(await mode.getAttribute('aria-expanded'),'true');
       assert.ok(await topology.isVisible());
       assert.ok(await selectAllIcon.isVisible());
+      await checkLayout(true);
       assert.ok(await page.locator('.displayrow').evaluate(el=>el.getBoundingClientRect().height)>compactHeight+50);
       assert.equal(await pick(names.one).getAttribute('aria-pressed'),'true');
       await set('gamma',60);await set('temp',35);await set('r',-10);await page.locator('#depth').selectOption('4');
