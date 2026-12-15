@@ -454,42 +454,72 @@ html[data-background-quality="software"] .photo :is(.after-layer,.divider){trans
 .photo.split-dragging .after-layer{will-change:clip-path}
 .photo.split-dragging,.photo.split-dragging .compare-range{cursor:ew-resize;user-select:none}
 
-/* Native-style display topology in the interactive demo. The site accent is independent. */
+/* WinUI-style spatial map: proportions are derived from the simulated display bounds. */
 #app { --a:#a99bff !important; --appactive:#a99bff33 !important; }
 #app.app-light { --a:#5b4be0 !important; --appactive:#5b4be01f !important; }
-#app .displayrow { grid-template-columns:minmax(0,1fr) minmax(70px,.64fr) 26px; }
-#app .displayrow .monitor-map {
-  grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:5px;
-  min-width:0; padding:5px; background:var(--appraise);
-  border:1px solid var(--appborder); border-radius:7px;
+#app .displayrow { grid-template-columns:minmax(0,1fr) minmax(62px,.6fr) repeat(2,26px); }
+#app .display-select-all[aria-pressed=true] { border-color:var(--a); color:var(--a); background:var(--appactive); }
+#app .topology-surface {
+  grid-column:1/-1; display:grid; justify-items:center; padding:5px 6px;
+  min-width:0; border:1px solid var(--appborder); border-radius:8px;
+  background:var(--appraise);
 }
-#app .monitor-map button {
-  min-width:0; min-height:32px; display:grid; place-items:center;
-  padding:0 6px; border:1px solid var(--appborder); border-radius:5px;
-  font:inherit; font-size:11px; font-weight:600; line-height:1.1; color:var(--apptext);
-  background:var(--appraise); cursor:pointer;
+#app .monitor-map {
+  --topology-ratio:3.85; position:relative; width:min(100%,382px);
+  aspect-ratio:var(--topology-ratio); min-height:69px;
 }
-#app .monitor-map button:hover { border-color:var(--a); }
-#app .monitor-map button:focus-visible { outline:2px solid var(--a); outline-offset:2px; }
-#app .monitor-map button[aria-pressed=true] {
-  border-color:var(--a); color:var(--a); background:var(--appactive);
+#app .topology-tile {
+  position:absolute; left:var(--tile-left); top:var(--tile-top);
+  width:calc(var(--tile-width) - 3px); height:calc(var(--tile-height) - 3px);
+  min-width:0; min-height:31px; border-radius:7px;
+  border:1px solid var(--appborder); background:var(--appraise); color:var(--apptext);
 }
-#app .monitor-tile { width:58px; }
-#app .monitor-tile[data-monitor="0"] { width:68px; }
-#app .monitor-tile[data-monitor="2"] { width:34px; min-height:37px; }
-#app .monitor-all { margin-inline-start:auto; min-width:40px !important; }
-.compare-monitor {
-  display:flex; align-items:center; gap:6px; min-width:0; color:var(--text); font-size:11px;
+#app .topology-tile.is-selected { border-color:var(--a); background:var(--appactive); }
+#app .topology-pick {
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between;
+  align-items:flex-start; min-width:0; padding:5px; border-radius:6px; border:0;
+  background:transparent; font:inherit; line-height:1; color:inherit; cursor:pointer;
 }
-.compare-monitor select {
-  max-width:100%; min-height:var(--tool-h,34px); padding:3px 4px; color:var(--text);
-  background:var(--panel); border:1px solid var(--line); border-radius:7px; font:inherit;
+#app .topology-pick:hover { background:var(--appraise); }
+#app .topology-pick:focus-visible, #app .topology-toggle:focus-visible {
+  outline:2px solid var(--a); outline-offset:2px; z-index:1;
 }
-.tags #previewDisplayName { padding:0; margin-inline-start:5px; border:0; background:none; color:inherit; }
-.tags > span > [data-t="after"] { padding:0; border:0; background:none; }
-.tags #previewDisplayName::before { content:"· "; }
+#app .topology-flags { display:flex; align-items:center; gap:4px; padding-inline-end:18px; }
+#app .topology-number { font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+#app .topology-tile.is-selected .topology-number, #app .topology-primary { color:var(--a); }
+#app .topology-primary { font-size:9px; }
+#app .topology-dot { display:none; width:4px; height:4px; border-radius:50%; background:#4ba874; }
+#app .topology-tile.is-custom .topology-dot { display:block; }
+#app .topology-details {
+  display:flex; flex-direction:column; max-width:100%; gap:2px;
+  text-align:start; font-size:10px; white-space:nowrap; overflow:hidden;
+}
+#app .topology-details > span { overflow:hidden; text-overflow:ellipsis; }
+#app .topology-res { color:var(--appmuted); font-size:9px; }
+#app .topology-tile[data-tile="1"] .topology-res { display:none; }
+#app .topology-toggle {
+  position:absolute; top:0; right:0; display:grid; place-items:center;
+  width:25px; height:25px; border:0; border-radius:4px; padding:0;
+  color:var(--apptext); background:transparent; cursor:pointer;
+}
+#app .topology-toggle span {
+  display:grid; place-items:center; width:14px; height:14px;
+  border-radius:3px; border:1px solid var(--appmuted);
+  font-size:0; line-height:1;
+}
+#app .topology-toggle[aria-pressed=true] span {
+  font-size:10px; font-weight:700; color:#211948; background:var(--a); border-color:var(--a);
+}
+#app.app-light .topology-toggle[aria-pressed=true] span { color:white; }
 @media (max-width:580px) {
-  #app .displayrow { grid-template-columns:minmax(0,1fr) minmax(62px,.7fr) 34px; }
-  #app .monitor-map button { min-height:42px; }
-  #app .monitor-all { margin-inline-start:0; }
+  #app .displayrow { grid-template-columns:minmax(0,1fr) minmax(52px,.68fr) repeat(2,34px); }
+  #app .topology-surface { padding:5px 4px; }
+  #app .monitor-map { min-height:72px; }
+  #app .topology-pick { padding:4px; }
+  #app .topology-details { font-size:9px; }
+  #app .topology-tile:not([data-tile="0"]) .topology-res { display:none; }
 }
+
+/* Compare controls are interactive only in their own photo, below the view tabs. */
+.previewbar { position:relative; z-index:5; }
+#compareview .photo { isolation:isolate; }

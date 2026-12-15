@@ -6,6 +6,21 @@
 })(typeof globalThis === 'object' ? globalThis : this, function () {
   'use strict';
   const displayNames = [['Дисплей 1', 'Display 1'], ['Дисплей 2', 'Display 2'], ['Дисплей 3', 'Display 3']];
+  /* Virtual landscape displays at the bounds used by the Balmy topology preview. */
+  const displayBounds = [
+    {x: 0, y: 0, width: 3840, height: 2160},
+    {x: -1920, y: 540, width: 1920, height: 1080},
+    {x: 3840, y: 360, width: 2560, height: 1440},
+  ];
+  const minX = Math.min(...displayBounds.map(p => p.x));
+  const minY = Math.min(...displayBounds.map(p => p.y));
+  const spanX = Math.max(...displayBounds.map(p => p.x + p.width)) - minX;
+  const spanY = Math.max(...displayBounds.map(p => p.y + p.height)) - minY;
+  const displayLayout = displayBounds.map(p => ({
+    ...p, left: (p.x - minX) / spanX * 100, top: (p.y - minY) / spanY * 100,
+    w: p.width / spanX * 100, h: p.height / spanY * 100,
+  }));
+  const displayAspect = spanX / spanY;
   const precisions = [8, 7, 6, 5, 4, 3, 2];
   const neutral = () => ({gamma: 1, temp: 0, sat: 0, r: 0, g: 0, b: 0, bits: 8});
   const fields = Object.keys(neutral()).filter(key => key !== 'sat');
@@ -72,6 +87,6 @@
   function precisionTable(bits) {
     return lookup.get(bits) ?? '';
   }
-  return {displayNames, indices, precisions, neutral, gammaFromPosition, positionFromGamma,
+  return {displayNames, displayLayout, displayAspect, indices, precisions, neutral, gammaFromPosition, positionFromGamma,
     createProfile, createStarterProfiles, profileName, cloneProfile, readDisplay, readSelection, update, precisionTable};
 });
