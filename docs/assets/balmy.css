@@ -519,3 +519,7 @@ html[data-background-quality="software"] .photo :is(.after-layer,.divider){trans
   #app .topology-details { font-size:9px; }
   #app .topology-tile:not([data-tile="0"]) .topology-res { display:none; }
 }
+
+/* Compare controls are interactive only in their own photo, below the view tabs. */
+.previewbar { position:relative; z-index:5; }
+#compareview .photo { isolation:isolate; }
