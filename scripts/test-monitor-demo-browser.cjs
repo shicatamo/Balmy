@@ -72,6 +72,17 @@ async function run(docRoot = path.resolve(__dirname, '../docs'), overrides = {})
       await compare.selectOption('1');
       await page.waitForFunction(()=>document.querySelector('#precisionRed').getAttribute('type')==='identity');
       assert.equal(await page.locator('#satMatrix').getAttribute('values'),'0.75');
+      await page.locator('[data-view="app"]').click();
+      const shortcuts=page.locator('.profilekey');
+      await shortcuts.first().click();
+      const key='Control+Shift+F9';
+      await page.locator('#shortcutCapture').press(key);
+      await page.locator('#shortcutSave').click();
+      await page.locator('#hotkeysDialog').waitFor({state:'hidden'});
+      await shortcuts.nth(1).click();
+      await page.locator('#shortcutCapture').press(key);
+      assert.ok((await page.locator('#shortcutMessage').textContent()).includes(names.base));
+      assert.ok(await page.locator('#shortcutSave').isDisabled());
       assert.deepEqual(errors,[]);
       console.log(locale, theme, viewport.width+'px: monitor/selection/preview regression passed');
       await page.close();
